@@ -2,40 +2,75 @@ const crypto = require('crypto');
 const express = require('express');
 const session = require('express-session');
 
+const ICONS = {
+  home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+  search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
+  x: '<path d="M6 6l12 12M18 6 6 18"/>',
+  settings: '<path d="M4 6h10M18 6h2M4 12h4M12 12h8M4 18h12M20 18h0"/><circle cx="16" cy="6" r="2"/><circle cx="10" cy="12" r="2"/><circle cx="18" cy="18" r="2"/>',
+  log: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/>',
+  info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v5"/><path d="M12 8h.01"/>',
+  login: '<path d="M15 4h4a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1h-4"/><path d="m10 8 4 4-4 4"/><path d="M14 12H4"/>',
+  shield: '<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="m9 12 2 2 4-4"/>',
+  toggle: '<rect x="2" y="7" width="20" height="10" rx="5"/><circle cx="16" cy="12" r="2"/>',
+  userplus: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M19 8v6M16 11h6"/>',
+  trend: '<path d="M3 17l6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+  ticket: '<path d="M3 9V6h18v3a2 2 0 0 0 0 6v3H3v-3a2 2 0 0 0 0-6z"/><path d="M14 6v12" stroke-dasharray="2 2"/>',
+  bot: '<rect x="4" y="8" width="16" height="12" rx="3"/><path d="M12 5v3"/><circle cx="12" cy="4" r="1"/><circle cx="9" cy="14" r="1"/><circle cx="15" cy="14" r="1"/>',
+  ban: '<circle cx="12" cy="12" r="9"/><path d="m5.6 5.6 12.8 12.8"/>',
+  gift: '<rect x="3" y="8" width="18" height="4" rx="1"/><path d="M12 8v13"/><path d="M5 12v9h14v-9"/><path d="M12 8c-2 0-4-1-4-3s3-2 4 1c1-3 4-3 4-1s-2 3-4 3z"/>',
+  coins: '<circle cx="12" cy="12" r="9"/><path d="M14.5 9a3 3 0 0 0-2.5-1c-1.7 0-3 .9-3 2s1.3 1.7 3 2 3 .9 3 2-1.3 2-3 2a3 3 0 0 1-2.5-1"/><path d="M12 6v2M12 16v2"/>',
+  game: '<rect x="2" y="7" width="20" height="11" rx="5"/><path d="M7 10v4M5 12h4"/><path d="M16 11h.01M18 13.5h.01"/>',
+  star: '<path d="m12 3 2.8 5.7 6.2.9-4.5 4.4 1.1 6.2L12 17.2l-5.6 3 1.1-6.2L3 9.6l6.2-.9z"/>',
+  terminal: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 9 3 3-3 3"/><path d="M13 15h4"/>',
+  pin: '<path d="M12 17v5"/><path d="M8 3h8l-1 6 3 4H6l3-4z"/>',
+  tool: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/><path d="M3 13h18"/>',
+  headset: '<path d="M4 15v-3a8 8 0 0 1 16 0v3"/><rect x="3" y="14" width="4" height="7" rx="1.5"/><rect x="17" y="14" width="4" height="7" rx="1.5"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
+  heart: '<path d="M12 20s-8-4.7-8-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 8 2.5C20 15.3 12 20 12 20z"/>',
+  flame: '<path d="M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3 2-4 0 2 1 3 2 3 0-4-1-6 1-9z"/>',
+  zap: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+  lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
+  pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
+  users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M18 14c2.5.8 4 3.2 4 7"/>',
+};
+const ic = (n, s = 18) => `<svg class=i width="${s}" height="${s}" viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true>${ICONS[n] || ''}</svg>`;
+const CATICON = { info: 'info', mod: 'ban', fun: 'game', eco: 'coins', gw: 'gift', panel: 'ticket', util: 'tool' };
+
 const G = ['General', 'Onboarding', 'Essentials', 'Server', 'Utilities', 'Community'];
 const SYSTEMS = [
-  { id: 'settings', g: G[0], i: '⚙️', n: 'Settings', d: 'Prefix, accent color and embed footer.', f: [
+  { id: 'settings', g: G[0], i: 'settings', n: 'Settings', d: 'Prefix, accent color and embed footer.', f: [
     { k: 'prefix', t: 'text', l: 'Prefix', max: 3, req: 1 }, { k: 'color', t: 'color', l: 'Accent / embed color', h: 'Also themes this dashboard.' }, { k: 'footer', t: 'text', l: 'Embed footer', max: 100 }] },
-  { id: 'logging', g: G[0], i: '📜', n: 'Logging', d: 'Logs automod actions, warnings, bans and raids.', a: c => !!c.logChannel, f: [{ k: 'logChannel', t: 'chan', l: 'Log channel' }] },
-  { id: 'info', g: G[0], i: 'ℹ️', n: 'Info & Stats', d: 'Look up users, servers, channels and bot stats.', cmds: ['help', 'ping', 'botinfo', 'uptime', 'avatar', 'banner', 'userinfo', 'serverinfo', 'channelinfo', 'roleinfo', 'membercount', 'snipe', 'servericon', 'roles', 'invite'], f: [] },
-  { id: 'welcome', g: G[1], i: '👋', n: 'Welcome & Goodbye', d: 'Greet arrivals, DM them and mark departures.', a: c => !!c.welcomeChannel, f: [
+  { id: 'logging', g: G[0], i: 'log', n: 'Logging', d: 'Logs automod actions, warnings, bans and raids.', a: c => !!c.logChannel, f: [{ k: 'logChannel', t: 'chan', l: 'Log channel' }] },
+  { id: 'info', g: G[0], i: 'info', n: 'Info & Stats', d: 'Look up users, servers, channels and bot stats.', cmds: ['help', 'ping', 'botinfo', 'uptime', 'avatar', 'banner', 'userinfo', 'serverinfo', 'channelinfo', 'roleinfo', 'membercount', 'snipe', 'servericon', 'roles', 'invite', 'serverbanner', 'boosters', 'bots', 'inrole @role', 'emojis', 'joinpos', 'permissions', 'channels', 'snowflake <id>', 'firstmessage', 'editsnipe'], f: [] },
+  { id: 'welcome', g: G[1], i: 'login', n: 'Welcome & Goodbye', d: 'Greet arrivals, DM them and mark departures.', a: c => !!c.welcomeChannel, f: [
     { k: 'welcomeChannel', t: 'chan', l: 'Channel' }, { k: 'welcomeMsg', t: 'area', l: 'Welcome message', h: 'Variables: {user} {username} {server} {count}' },
     { k: 'leaveMsg', t: 'area', l: 'Goodbye message' }, { k: 'welcomeDM', t: 'text', l: 'Welcome DM', h: 'Empty = off' }] },
-  { id: 'verify', g: G[1], i: '🛡️', n: 'Verify System', d: 'Members press a button to get access.', a: c => !!c.verifyRole, cmds: ['verifypanel'], f: [{ k: 'verifyRole', t: 'role', l: 'Role given on verify' }] },
-  { id: 'buttonroles', g: G[1], i: '🎭', n: 'Button Roles', d: 'Members tap a button to get or drop a role.', cmds: ['buttonrole @role Label'], f: [] },
-  { id: 'autorole', g: G[1], i: '➕', n: 'Auto Roles', d: 'Give a role to everyone who joins.', a: c => !!c.autorole, f: [{ k: 'autorole', t: 'role', l: 'Role' }] },
-  { id: 'levels', g: G[1], i: '📈', n: 'Levels', d: 'XP from chat, rank cards and a leaderboard.', a: c => c.leveling, cmds: ['rank', 'leaderboard'], f: [
+  { id: 'verify', g: G[1], i: 'shield', n: 'Verify System', d: 'Members press a button to get access.', a: c => !!c.verifyRole, cmds: ['verifypanel'], f: [{ k: 'verifyRole', t: 'role', l: 'Role given on verify' }] },
+  { id: 'buttonroles', g: G[1], i: 'toggle', n: 'Button Roles', d: 'Members tap a button to get or drop a role.', cmds: ['buttonrole @role Label'], f: [] },
+  { id: 'autorole', g: G[1], i: 'userplus', n: 'Auto Roles', d: 'Give a role to everyone who joins.', a: c => !!c.autorole, f: [{ k: 'autorole', t: 'role', l: 'Role' }] },
+  { id: 'levels', g: G[1], i: 'trend', n: 'Levels', d: 'XP from chat, rank cards and a leaderboard.', a: c => c.leveling, cmds: ['rank', 'leaderboard'], f: [
     { k: 'leveling', t: 'tog', l: 'Enable leveling', h: '15-25 XP per message, once a minute' }, { k: 'levelMsg', t: 'text', l: 'Level-up message', max: 200, h: 'Variables: {user} {level}' }] },
-  { id: 'tickets', g: G[2], i: '🎫', n: 'Ticketing', d: 'Private support channels opened with a button.', a: c => !!c.ticketRole, cmds: ['ticketpanel'], f: [
+  { id: 'tickets', g: G[2], i: 'ticket', n: 'Ticketing', d: 'Private support channels opened with a button.', a: c => !!c.ticketRole, cmds: ['ticketpanel'], f: [
     { k: 'ticketRole', t: 'role', l: 'Support role' }, { k: 'ticketCategory', t: 'cat', l: 'Category for tickets' }] },
-  { id: 'automod', g: G[2], i: '🤖', n: 'Auto Moderation', d: 'Links, spam, caps, raids and banned words.', a: c => c.antiLink || c.antiSpam || c.antiCaps || c.antiRaid || c.maxMentions > 0 || c.bannedWords.length > 0, f: [
+  { id: 'automod', g: G[2], i: 'bot', n: 'Auto Moderation', d: 'Links, spam, caps, raids and banned words.', a: c => c.antiLink || c.antiSpam || c.antiCaps || c.antiRaid || c.maxMentions > 0 || c.bannedWords.length > 0, f: [
     { k: 'antiLink', t: 'tog', l: 'Anti-link', h: 'Deletes links and invites' }, { k: 'antiSpam', t: 'tog', l: 'Anti-spam', h: '6 messages in 5s = 1 min timeout' },
     { k: 'antiCaps', t: 'tog', l: 'Anti-caps', h: 'Deletes shouting (70%+ capitals)' }, { k: 'antiRaid', t: 'tog', l: 'Anti-raid', h: '8+ joins in 10s = joiners timed out 10 min' },
     { k: 'maxMentions', t: 'num', l: 'Mention limit', min: 0, max: 50, h: '0 = off' }, { k: 'bannedWords', t: 'list', l: 'Banned words', h: 'Separate with commas. Manage Messages members are exempt.' }] },
-  { id: 'moderation', g: G[2], i: '🔨', n: 'Moderation', d: 'Staff commands with role-hierarchy checks.', cmds: ['kick', 'ban', 'hardban', 'unban', 'timeout', 'unmute', 'warn', 'warnings', 'clearwarns', 'purge', 'slowmode', 'lock', 'unlock', 'nuke confirm', 'role', 'nick', 'softban', 'unwarn <@user> 1', 'topic text'], f: [] },
-  { id: 'giveaways', g: G[3], i: '🎁', n: 'Giveaways', d: 'Button entry, automatic draws and rerolls.', a: c => Object.keys(c.giveaways).length > 0, cmds: ['gstart 1h 1 Prize', 'gend <message id>', 'greroll <message id>'], f: [] },
-  { id: 'economy', g: G[3], i: '🪙', n: 'Economy', d: 'Currency, daily rewards, work, slots and robbing.', a: c => c.ecoEnabled, cmds: ['balance', 'daily', 'work', 'gamble 100', 'slots 100', 'rob @user', 'pay @user 50', 'richest', 'weekly', 'beg'], f: [
+  { id: 'moderation', g: G[2], i: 'ban', n: 'Moderation', d: 'Staff commands with role-hierarchy checks.', cmds: ['kick', 'ban', 'hardban', 'unban', 'timeout', 'unmute', 'warn', 'warnings', 'clearwarns', 'purge', 'slowmode', 'lock', 'unlock', 'nuke confirm', 'role', 'nick', 'softban', 'unwarn <@user> 1', 'topic text', 'hide', 'unhide', 'rename name', 'dehoist', 'pin', 'unpin', 'botclear', 'purgeuser @user 20'], f: [] },
+  { id: 'giveaways', g: G[3], i: 'gift', n: 'Giveaways', d: 'Button entry, automatic draws and rerolls.', a: c => Object.keys(c.giveaways).length > 0, cmds: ['gstart 1h 1 Prize', 'gend <message id>', 'greroll <message id>'], f: [] },
+  { id: 'economy', g: G[3], i: 'coins', n: 'Economy', d: 'Currency, daily rewards, work, slots and robbing.', a: c => c.ecoEnabled, cmds: ['balance', 'daily', 'work', 'gamble 100', 'slots 100', 'rob @user', 'pay @user 50', 'richest', 'weekly', 'beg', 'deposit all', 'withdraw 100', 'crime', 'fish'], f: [
     { k: 'ecoEnabled', t: 'tog', l: 'Enable economy', h: 'Balances are saved per server' }, { k: 'ecoSymbol', t: 'text', l: 'Currency symbol', max: 8 }, { k: 'dailyAmount', t: 'num', l: 'Daily reward', min: 1, max: 100000 }] },
-  { id: 'games', g: G[3], i: '🎮', n: 'Fun & Games', d: 'Quick games, jokes and silly commands.', cmds: ['rps rock', 'dice', 'roll 2d20', '8ball', 'coinflip', 'choose a | b', 'poll question', 'joke', 'fact', 'ship @user', 'rate pizza', 'hug @user', 'slap @user', 'reverse text', 'wyr', 'mock text', 'pat @user', 'iq'], f: [] },
-  { id: 'starboard', g: G[3], i: '⭐', n: 'Starboard', d: 'Pin popular messages to a hall of fame.', a: c => !!c.starboardChannel, f: [
-    { k: 'starboardChannel', t: 'chan', l: 'Channel' }, { k: 'starThreshold', t: 'num', l: '⭐ needed', min: 1, max: 50 }] },
-  { id: 'custom', g: G[3], i: '⌨️', n: 'Custom Commands', d: 'Your own commands and phrase auto-responders.', a: c => Object.keys(c.customCmds).length + Object.keys(c.responders).length > 0, f: [
+  { id: 'games', g: G[3], i: 'game', n: 'Fun & Games', d: 'Quick games, jokes and silly commands.', cmds: ['rps rock', 'dice', 'roll 2d20', '8ball', 'coinflip', 'choose a | b', 'poll question', 'joke', 'fact', 'ship @user', 'rate pizza', 'hug @user', 'slap @user', 'reverse text', 'wyr', 'mock text', 'pat @user', 'iq', 'roast @user', 'compliment @user', 'kiss @user', 'cuddle @user', 'bite @user', 'highfive @user', 'truth', 'dare', 'question', 'emojify text', 'clap text', 'simp'], f: [] },
+  { id: 'starboard', g: G[3], i: 'star', n: 'Starboard', d: 'Pin popular messages to a hall of fame.', a: c => !!c.starboardChannel, f: [
+    { k: 'starboardChannel', t: 'chan', l: 'Channel' }, { k: 'starThreshold', t: 'num', l: 'Stars needed', min: 1, max: 50 }] },
+  { id: 'custom', g: G[3], i: 'terminal', n: 'Custom Commands', d: 'Your own commands and phrase auto-responders.', a: c => Object.keys(c.customCmds).length + Object.keys(c.responders).length > 0, f: [
     { k: 'customCmds', t: 'lines', strip: 1, l: 'Commands (name=reply)' }, { k: 'responders', t: 'lines', l: 'Auto-responders (phrase=reply)' }] },
-  { id: 'sticky', g: G[4], i: '📌', n: 'Sticky Messages', d: 'A note that stays at the bottom of a channel.', a: c => Object.keys(c.stickies).length > 0, cmds: ['sticky <text>', 'unsticky'], f: [] },
-  { id: 'utility', g: G[4], i: '🧰', n: 'Utility Tools', d: 'Reminders, AFK, calculator, announcements and embeds.', cmds: ['remind 10m take a break', 'afk reason', 'calc 2*(3+4)', 'announce #channel text', 'say text', 'embed Title | text', 'qr text', 'color #5865F2'], f: [] },
-  { id: 'tempvoice', g: G[4], i: '🎧', n: 'Temporary Voice', d: 'Join a hub to get a private voice room.', a: c => !!c.joinVc, f: [{ k: 'joinVc', t: 'voice', l: 'Hub voice channel' }] },
-  { id: 'suggestions', g: G[5], i: '💡', n: 'Suggestions', d: 'Members suggest ideas, everyone votes.', a: c => !!c.suggestChannel, cmds: ['suggest <idea>'], f: [{ k: 'suggestChannel', t: 'chan', l: 'Suggestions channel' }] },
-  { id: 'boost', g: G[5], i: '💜', n: 'Boost Messages', d: 'Thank members who boost the server.', a: c => !!c.boostChannel, f: [
+  { id: 'sticky', g: G[4], i: 'pin', n: 'Sticky Messages', d: 'A note that stays at the bottom of a channel.', a: c => Object.keys(c.stickies).length > 0, cmds: ['sticky <text>', 'unsticky'], f: [] },
+  { id: 'utility', g: G[4], i: 'tool', n: 'Utility Tools', d: 'Reminders, AFK, calculator, announcements and embeds.', cmds: ['remind 10m take a break', 'afk reason', 'calc 2*(3+4)', 'announce #channel text', 'say text', 'embed Title | text', 'qr text', 'color #5865F2', 'password 20', 'base64 encode text', 'enlarge <emoji>'], f: [] },
+  { id: 'tempvoice', g: G[4], i: 'headset', n: 'Temporary Voice', d: 'Join a hub to get a private voice room.', a: c => !!c.joinVc, f: [{ k: 'joinVc', t: 'voice', l: 'Hub voice channel' }] },
+  { id: 'suggestions', g: G[5], i: 'bulb', n: 'Suggestions', d: 'Members suggest ideas, everyone votes.', a: c => !!c.suggestChannel, cmds: ['suggest <idea>'], f: [{ k: 'suggestChannel', t: 'chan', l: 'Suggestions channel' }] },
+  { id: 'boost', g: G[5], i: 'heart', n: 'Boost Messages', d: 'Thank members who boost the server.', a: c => !!c.boostChannel, f: [
     { k: 'boostChannel', t: 'chan', l: 'Channel' }, { k: 'boostMsg', t: 'area', l: 'Message', h: 'Variables: {user} {username} {server}' }] },
 ];
 
@@ -51,6 +86,12 @@ a{color:var(--c);text-decoration:none}h1,h2,h3{margin:0}
 .rise{animation:rise .6s var(--ease) backwards;animation-delay:calc(var(--i,0)*45ms)}
 .top{position:sticky;top:0;z-index:10;display:flex;align-items:center;gap:10px;margin:0 -16px 8px;padding:10px 16px;background:rgba(10,11,14,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-bottom:1px solid rgba(255,255,255,.05)}
 .top .tt{flex:1;color:#fff;font-weight:650;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.top button{display:inline-flex;align-items:center}.top .tt{display:flex;align-items:center;gap:10px}.top .tt span{overflow:hidden;text-overflow:ellipsis}
+.i{flex:none;vertical-align:-.2em}.ph{display:flex;align-items:center;justify-content:center;font-weight:700;color:#cfd2d9;letter-spacing:.02em}
+.ph.sm{width:30px;height:30px;border-radius:9px;font-size:12px;animation:none;box-shadow:none;flex:none}
+.dh b{display:flex;align-items:center;gap:10px;min-width:0}.dh b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.quick a{display:inline-flex;align-items:center;gap:7px}.chips button{display:inline-flex;align-items:center;gap:7px}
+.cgroup h3 span{display:flex;align-items:center;gap:8px}.perm{display:inline-flex;align-items:center;gap:5px}
 .top button,.ghost{background:rgba(255,255,255,.05);border:1px solid var(--line);color:#fff;border-radius:11px;padding:8px 12px;font:inherit;font-size:16px;cursor:pointer;transition:background .2s,transform .15s}
 .top button:active,.ghost:active{transform:scale(.92)}.ghost{font-size:13px;color:#cfd2d9}
 .bd{position:fixed;inset:0;z-index:19;background:rgba(0,0,0,.55);backdrop-filter:blur(3px);opacity:0;pointer-events:none;transition:opacity .3s}.bd.open{opacity:1;pointer-events:auto}
@@ -62,8 +103,8 @@ a{color:var(--c);text-decoration:none}h1,h2,h3{margin:0}
 .dh{display:flex;justify-content:space-between;align-items:center;margin:0 6px 10px}.dh button{background:0;border:0;color:#aaa;font-size:20px;cursor:pointer}
 .dot{width:7px;height:7px;border-radius:50%;background:var(--c);margin-left:auto;animation:pulse 2s infinite}
 .hero{display:flex;gap:14px;align-items:center;margin:8px 0 16px}
-.hero img,.ph{width:60px;height:60px;border-radius:18px;background:#1c1f26;object-fit:cover;box-shadow:0 8px 28px -8px rgba(var(--rgb),.7);animation:float 4s ease-in-out infinite}
-.hero h2{font-size:24px;letter-spacing:-.02em}.hero .em{font-size:38px;animation:float 4s ease-in-out infinite}
+.hero img,.ph{width:60px;height:60px;border-radius:18px;background:#1c1f26;object-fit:cover;box-shadow:0 8px 28px -8px rgba(var(--rgb),.7);animation:float 4s ease-in-out infinite}.hero .ph{font-size:22px}
+.hero h2{font-size:24px;letter-spacing:-.02em}.hero .em{display:inline-flex;color:var(--c);background:none;animation:none}
 small{color:#7f838e;display:block;margin-top:4px}.eyebrow{color:var(--c);font-size:11px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;margin:0}
 .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .card,.stat,.sys{background:linear-gradient(160deg,rgba(255,255,255,.05),rgba(255,255,255,.014));border:1px solid var(--line);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
@@ -77,13 +118,13 @@ small{color:#7f838e;display:block;margin-top:4px}.eyebrow{color:var(--c);font-si
 .chart i{flex:1;border-radius:4px 4px 0 0;background:linear-gradient(to top,rgba(var(--rgb),.25),var(--c));transform-origin:bottom;animation:grow .8s var(--ease) backwards;animation-delay:calc(var(--i)*28ms);transition:filter .2s}.chart i:hover{filter:brightness(1.4)}
 .axis{display:flex;justify-content:space-between;font-size:10px;color:#666a75;margin-top:6px}
 .tools{display:flex;flex-direction:column;gap:10px;margin:18px 0 10px}
-.search{position:relative}.search:before{content:"🔍";position:absolute;left:13px;top:50%;transform:translateY(-50%);font-size:14px;opacity:.7}.search input{margin:0;padding-left:38px;border-radius:14px}
+.search{position:relative}.search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);opacity:.6;pointer-events:none}.search input{margin:0;padding-left:38px;border-radius:14px}
 .chips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.chips::-webkit-scrollbar{display:none}
 .chips button{flex:none;background:rgba(255,255,255,.04);border:1px solid var(--line);color:#a3a7b1;padding:7px 14px;border-radius:999px;font:inherit;font-size:13px;cursor:pointer;transition:all .25s var(--ease)}
 .chips button.on{background:var(--c);border-color:var(--c);color:#fff;box-shadow:0 6px 18px -6px rgba(var(--rgb),.8)}
 .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}@media(max-width:400px){.grid{grid-template-columns:1fr}}
 .sys{position:relative;overflow:hidden;border-radius:18px;padding:15px;color:#fff;display:flex;flex-direction:column;gap:6px;transition:transform .3s var(--ease),border-color .3s,box-shadow .3s}
-.sys[hidden]{display:none}.sys b{font-size:15px}.sys small{margin:0;line-height:1.35}.sys .ic{font-size:26px;display:inline-block;transition:transform .35s var(--ease)}
+.sys[hidden]{display:none}.sys b{font-size:15px}.sys small{margin:0;line-height:1.35}.sys .ic{display:inline-flex;color:#d6d9e0;background:none;transition:transform .35s var(--ease),color .3s}.sys:hover .ic{color:var(--c)}
 .sys .st{display:flex;justify-content:space-between;align-items:center;margin-top:auto;padding-top:8px;font-size:12px;color:#6c707b}
 @media(hover:hover){.sys:hover{transform:translateY(-4px);border-color:rgba(var(--rgb),.65);box-shadow:0 14px 34px -14px rgba(var(--rgb),.6)}.sys:hover .ic{transform:scale(1.18) rotate(-6deg)}}
 .sys:active{transform:scale(.97)}
@@ -109,9 +150,9 @@ form.dirty .bar button{animation:pulse 1.8s infinite}.bar button:disabled{filter
 .sp{width:16px;height:16px;border-radius:50%;border:2.5px solid rgba(255,255,255,.35);border-top-color:#fff;animation:spin .7s linear infinite}
 .rp{position:absolute;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;background:rgba(255,255,255,.35);transform:scale(0);animation:ripple .6s linear;pointer-events:none}
 .toast{background:linear-gradient(135deg,#1f7a4a,#176a3f);border:1px solid #2b9c61;padding:11px 15px;border-radius:12px;margin:8px 0;animation:toast 3.2s var(--ease) both}.toast.out{display:none}
-.login{text-align:center;padding:90px 0 24px}.logo{font-size:60px;display:inline-block;animation:float 3.5s ease-in-out infinite}
+.login{text-align:center;padding:90px 0 24px}.logo{display:inline-flex;color:var(--c);animation:float 3.5s ease-in-out infinite}
 .login h1{font-size:36px;margin:8px 0;letter-spacing:-.03em}.login h1 span{background:linear-gradient(90deg,var(--c),#fff,var(--c));background-size:200% auto;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 5s linear infinite}
-.login p{color:var(--mut);margin:0 0 26px}.feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}.feat span{font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:#a8acb7;background:rgba(255,255,255,.03)}
+.login p{color:var(--mut);margin:0 0 26px}.feat{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:22px}.feat span{display:inline-flex;align-items:center;gap:6px;font-size:12px;padding:6px 12px;border-radius:999px;border:1px solid var(--line);color:#a8acb7;background:rgba(255,255,255,.03)}
 @keyframes rise{from{opacity:0;transform:translateY(18px) scale(.98)}to{opacity:1;transform:none}}
 @keyframes fade{from{opacity:0}to{opacity:1}}
 @keyframes drift{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-50px,70px,0) scale(1.2)}}
@@ -227,6 +268,9 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
   const page = (body, accent, title = 'Dashboard') => { const a = /^#[0-9a-f]{6}$/i.test(accent) ? accent : '#5865F2';
     return `<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name=theme-color content="#0a0b0e"><title>${esc(title)}</title>
 <style>:root{--c:${a};--rgb:${rgb(a)}}${CSS}</style></head><body><div class=wrap>${body}</div></body></html>`; };
+  // server icon: real icon when set, otherwise the server's initials (never an empty box)
+  const gIcon = (g, size = 64, cls = 'ph') => { const u = g.iconURL({ extension: 'png', size: 128, forceStatic: true });
+    return u ? `<img class=\"${cls}\" src=\"${u}\" width=${size} height=${size} alt=\"\" referrerpolicy=no-referrer>` : `<div class=\"${cls}\">${esc((g.nameAcronym || g.name || '?').slice(0, 2).toUpperCase())}</div>`; };
   const need = (req, res, next) => req.session.user ? next() : res.redirect('/login');
   const clamp = (v, lo, hi, d) => { const n = parseInt(v); return Number.isNaN(n) ? d : Math.min(hi, Math.max(lo, n)); };
   const lines = o => Object.entries(o).map(([k, v]) => `${k}=${v}`).join('\n');
@@ -293,11 +337,11 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
   app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/')));
 
   app.get('/', (req, res) => {
-    if (!req.session.user) return res.send(page(`<div class=login><div class=logo>🤖</div><h1>Bot <span>Dashboard</span></h1><p>Manage every system from your phone.</p>
-<a class=btn href=/login>Login with Discord</a><div class=feat><span>⚡ Live settings</span><span>🛡️ Moderation</span><span>🎉 Community</span><span>🪙 Economy</span></div></div>`, '#5865F2', 'Bot Dashboard'));
+    if (!req.session.user) return res.send(page(`<div class=login><div class=logo>${ic('bot', 56)}</div><h1>Bot <span>Dashboard</span></h1><p>Manage every system from your phone.</p>
+<a class=btn href=/login>Login with Discord</a><div class=feat><span>${ic('zap', 14)}Live settings</span><span>${ic('shield', 14)}Moderation</span><span>${ic('users', 14)}Community</span><span>${ic('coins', 14)}Economy</span></div></div>`, '#5865F2', 'Bot Dashboard'));
     const list = [...client.guilds.cache.filter(g => req.session.guilds.includes(g.id)).values()];
-    res.send(page(`<div class="hero rise"><span class=em>🏠</span><div><p class=eyebrow>Welcome back</p><h2>Your servers</h2><small>${esc(req.session.user.name)} · <a href=/logout>Logout</a></small></div></div>` +
-      (list.map((g, i) => `<a class="sys srv rise" style="--i:${i + 1}" href="/g/${g.id}">${g.iconURL() ? `<img class=ph src="${g.iconURL({ size: 64 })}">` : '<div class=ph></div>'}<b>${esc(g.name)}<small>${g.memberCount.toLocaleString()} members</small></b><span>›</span></a>`).join('') ||
+    res.send(page(`<div class="hero rise"><span class=em>${ic('home', 38)}</span><div><p class=eyebrow>Welcome back</p><h2>Your servers</h2><small>${esc(req.session.user.name)} · <a href=/logout>Logout</a></small></div></div>` +
+      (list.map((g, i) => `<a class="sys srv rise" style="--i:${i + 1}" href="/g/${g.id}">${gIcon(g, 46)}<b>${esc(g.name)}<small>${g.memberCount.toLocaleString()} members</small></b><span>›</span></a>`).join('') ||
         '<p class=empty>No servers found where you manage the server and the bot is added.</p>'), '#5865F2', 'Your servers'));
   });
 
@@ -306,11 +350,11 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
     if (!g || !req.session.guilds.includes(g.id)) return res.status(403).send('No access');
     req.g = g; next();
   };
-  const shell = (g, c, body, cur = '', title = g.name) => page(`<header class=top><button type=button id=mb aria-label=Menu>☰</button><a class=tt href="/g/${g.id}">${esc(g.name)}</a><a class=ghost href=/>Servers</a></header>
+  const shell = (g, c, body, cur = '', title = g.name) => page(`<header class=top><button type=button id=mb aria-label=Menu>${ic('menu', 20)}</button><a class=tt href="/g/${g.id}">${gIcon(g, 30, 'ph sm')}<span>${esc(g.name)}</span></a><a class=ghost href=/>Servers</a></header>
 <div class=bd id=bd></div>
-<nav class=drawer id=dr><div class=dh><b>${esc(g.name)}</b><button type=button id=mx aria-label=Close>✕</button></div>
-<a class="${cur === '' ? 'cur' : ''}" href="/g/${g.id}">🏠 Overview</a><a class="${cur === 'commands' ? 'cur' : ''}" href="/g/${g.id}/commands">⌨️ All commands</a>
-${G.map(gr => `<h4>${gr}</h4>${SYSTEMS.filter(s => s.g === gr).map(s => `<a class="${cur === s.id ? 'cur' : ''}" href="/g/${g.id}/${s.id}">${s.i} ${s.n}${s.a && s.a(c) ? '<span class=dot></span>' : ''}</a>`).join('')}`).join('')}</nav>
+<nav class=drawer id=dr><div class=dh><b>${gIcon(g, 30, 'ph sm')}<span>${esc(g.name)}</span></b><button type=button id=mx aria-label=Close>${ic('x', 20)}</button></div>
+<a class="${cur === '' ? 'cur' : ''}" href="/g/${g.id}">${ic('home')} Overview</a><a class="${cur === 'commands' ? 'cur' : ''}" href="/g/${g.id}/commands">${ic('terminal')} All commands</a>
+${G.map(gr => `<h4>${gr}</h4>${SYSTEMS.filter(s => s.g === gr).map(s => `<a class="${cur === s.id ? 'cur' : ''}" href="/g/${g.id}/${s.id}">${ic(s.i)} ${s.n}${s.a && s.a(c) ? '<span class=dot></span>' : ''}</a>`).join('')}`).join('')}</nav>
 ${body}${SCRIPT}`, c.color, `${title} · Dashboard`);
 
   // ---- overview ----
@@ -321,9 +365,9 @@ ${body}${SCRIPT}`, c.color, `${title} · Dashboard`);
     const on = SYSTEMS.filter(s => s.a && s.a(c)).length, togglable = SYSTEMS.filter(s => s.a).length;
     let i = 0;
     const tc = [...cmdUse.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5), tmax = Math.max(1, ...tc.map(x => x[1]));
-    const topCmds = () => `<div class="card rise" style="--i:${++i}"><h3>🔥 Top commands · since restart</h3>${tc.length ? `<div class=bars>${tc.map(([n, k]) => `<div class=br><span>${esc(c.prefix + n)}</span><i style="--w:${Math.round(k / tmax * 100)}%"></i><b>${k}</b></div>`).join('')}</div>` : '<small>No commands used yet. Try one in your server!</small>'}</div>`;
-    res.send(shell(g, c, `<div class="hero banner rise">${g.iconURL() ? `<img src="${g.iconURL({ size: 128 })}">` : '<div class=ph></div>'}<div><p class=eyebrow>Overview</p><h2>${esc(g.name)}</h2></div></div>
-<div class="quick rise" style="--i:1"><a href="/g/${g.id}/commands">⌨️ Commands</a><a href="/g/${g.id}/moderation">🔨 Moderation</a><a href="/g/${g.id}/automod">🤖 Auto mod</a><a href="/g/${g.id}/welcome">👋 Welcome</a><a href="/g/${g.id}/settings">⚙️ Settings</a></div>
+    const topCmds = () => `<div class="card rise" style="--i:${++i}"><h3>${ic('flame', 15)} Top commands · since restart</h3>${tc.length ? `<div class=bars>${tc.map(([n, k]) => `<div class=br><span>${esc(c.prefix + n)}</span><i style="--w:${Math.round(k / tmax * 100)}%"></i><b>${k}</b></div>`).join('')}</div>` : '<small>No commands used yet. Try one in your server!</small>'}</div>`;
+    res.send(shell(g, c, `<div class="hero banner rise">${gIcon(g, 60)}<div><p class=eyebrow>Overview</p><h2>${esc(g.name)}</h2></div></div>
+<div class="quick rise" style="--i:1"><a href="/g/${g.id}/commands">${ic('terminal', 15)} Commands</a><a href="/g/${g.id}/moderation">${ic('ban', 15)} Moderation</a><a href="/g/${g.id}/automod">${ic('bot', 15)} Auto mod</a><a href="/g/${g.id}/welcome">${ic('login', 15)} Welcome</a><a href="/g/${g.id}/settings">${ic('settings', 15)} Settings</a></div>
 <div class=stats>
 <div class="stat rise" style="--i:${++i}"><b data-count="${g.memberCount}">${g.memberCount}</b>Members</div>
 <div class="stat rise" style="--i:${++i}"><b><span data-count="${on}">${on}</span> / ${togglable}</b>Systems active<span class=meter><b style="width:${Math.round(on / Math.max(1, togglable) * 100)}%"></b></span></div>
@@ -334,23 +378,23 @@ ${body}${SCRIPT}`, c.color, `${title} · Dashboard`);
 ${topCmds()}
 <div class="card rise" style="--i:${++i}"><h3>Activity · last 24 hours</h3><b style="font-size:24px" data-count="${total}">${total}</b> <small style="display:inline">messages since the bot last restarted</small>
 <div class=chart>${v.map((n, k) => `<i style="--i:${k};height:${Math.max(5, n / max * 100)}%" title="${n} messages"></i>`).join('')}</div><div class=axis><span>24h ago</span><span>12h</span><span>now</span></div></div>
-<div class=tools><div class=search><input id=q type=search placeholder="Search systems…" autocomplete=off></div>
+<div class=tools><div class=search>${ic('search', 16)}<input id=q type=search placeholder="Search systems…" autocomplete=off></div>
 <div class=chips><button type=button class=on>All systems</button>${G.map(x => `<button type=button data-g="${x}">${x}</button>`).join('')}</div></div>
-<div class=grid>${SYSTEMS.map((s, k) => `<a class="sys rise" style="--i:${Math.min(k, 12) + 6}" data-g="${s.g}" data-s="${esc((s.n + ' ' + s.d + ' ' + s.g).toLowerCase())}" href="/g/${g.id}/${s.id}"><span class=ic>${s.i}</span><b>${s.n}</b><small>${esc(s.d)}</small>
+<div class=grid>${SYSTEMS.map((s, k) => `<a class="sys rise" style="--i:${Math.min(k, 12) + 6}" data-g="${s.g}" data-s="${esc((s.n + ' ' + s.d + ' ' + s.g).toLowerCase())}" href="/g/${g.id}/${s.id}"><span class=ic>${ic(s.i, 24)}</span><b>${s.n}</b><small>${esc(s.d)}</small>
 <span class=st>${s.a ? `<span class="pill ${s.a(c) ? 'on' : ''}">${s.a(c) ? 'Active' : '+ Enable'}</span>` : '<span></span>'}<span>Open ›</span></span></a>`).join('')}</div>
-<p class=empty id=none hidden>No systems match your search 🔎</p>`, ''));
+<p class=empty id=none hidden>No systems match your search</p>`, ''));
   });
 
   // ---- all commands ----
   app.get('/g/:id/commands', need, guard, (req, res) => {
     const g = req.g, c = cfg(g.id), { CATS = {}, HELP = [], perms = {} } = help;
-    res.send(shell(g, c, `<div class="hero banner rise"><span class=em>⌨️</span><div><p class=eyebrow>${HELP.length} commands · ${Object.keys(CATS).length} categories</p><h2>All commands</h2><small>Prefix: <b style="color:#fff">${esc(c.prefix)}</b> · tap a command to copy it · 🔒 needs permission</small></div></div>
-<div class="tools rise" style="--i:1"><div class=search><input id=cq type=search placeholder="Search commands…" autocomplete=off></div>
-<div class="chips cchips"><button type=button class=on data-c="">All</button>${Object.entries(CATS).map(([k, v]) => `<button type=button data-c="${k}">${v.e} ${esc(v.n)}</button>`).join('')}</div></div>
+    res.send(shell(g, c, `<div class="hero banner rise"><span class=em>${ic('terminal', 38)}</span><div><p class=eyebrow>${HELP.length} commands · ${Object.keys(CATS).length} categories</p><h2>All commands</h2><small>Prefix: <b style="color:#fff">${esc(c.prefix)}</b> · tap a command to copy it · ${ic('lock', 12)} needs permission</small></div></div>
+<div class="tools rise" style="--i:1"><div class=search>${ic('search', 16)}<input id=cq type=search placeholder="Search commands…" autocomplete=off></div>
+<div class="chips cchips"><button type=button class=on data-c="">All</button>${Object.entries(CATS).map(([k, v]) => `<button type=button data-c="${k}">${ic(CATICON[k] || 'info', 15)} ${esc(v.n)}</button>`).join('')}</div></div>
 ${Object.entries(CATS).map(([k, v], i) => { const list = HELP.filter(x => x[0] === k);
-  return `<div class="card cgroup rise" data-c="${k}" style="--i:${i + 2}"><h3><span>${v.e} ${esc(v.n)}</span><em>${list.length}</em></h3><div class=acc><div>${list.map(([, name, usage, desc]) =>
-    `<div class=cmdrow data-s="${esc((name + ' ' + usage + ' ' + desc).toLowerCase())}"><div class=crow1><code>${esc(c.prefix + usage)}</code>${perms[name] ? `<span class=perm>🔒 ${esc(perms[name])}</span>` : ''}</div><span>${esc(desc)}</span></div>`).join('')}</div></div></div>`; }).join('') || '<p class=empty>Command list unavailable.</p>'}
-<p class=empty id=cnone hidden>No commands match your search 🔎</p>`, 'commands', 'Commands'));
+  return `<div class="card cgroup rise" data-c="${k}" style="--i:${i + 2}"><h3><span>${ic(CATICON[k] || 'info', 16)} ${esc(v.n)}</span><em>${list.length}</em></h3><div class=acc><div>${list.map(([, name, usage, desc]) =>
+    `<div class=cmdrow data-s="${esc((name + ' ' + usage + ' ' + desc).toLowerCase())}"><div class=crow1><code>${esc(c.prefix + usage)}</code>${perms[name] ? `<span class=perm>${ic('lock', 11)} ${esc(perms[name])}</span>` : ''}</div><span>${esc(desc)}</span></div>`).join('')}</div></div></div>`; }).join('') || '<p class=empty>Command list unavailable.</p>'}
+<p class=empty id=cnone hidden>No commands match your search</p>`, 'commands', 'Commands'));
   });
 
   // ---- system pages ----
@@ -358,7 +402,7 @@ ${Object.entries(CATS).map(([k, v], i) => { const list = HELP.filter(x => x[0] =
   app.get('/g/:id/:sys', need, guard, sysOf, (req, res) => {
     const g = req.g, c = cfg(g.id), s = req.s, ch = [...g.channels.cache.values()];
     const L = { text: ch.filter(x => x.type === 0), voice: ch.filter(x => x.type === 2), cat: ch.filter(x => x.type === 4), roles: [...g.roles.cache.filter(r => r.id !== g.id && !r.managed).values()] };
-    res.send(shell(g, c, `<a class=ghost href="/g/${g.id}" style="display:inline-block;margin-top:6px">← Overview</a><div class="hero rise" style="margin-top:14px"><span class=em>${s.i}</span><div><p class=eyebrow>${s.g}</p><h2>${s.n}</h2><small>${esc(s.d)}</small></div></div>
+    res.send(shell(g, c, `<a class=ghost href="/g/${g.id}" style="display:inline-block;margin-top:6px">← Overview</a><div class="hero rise" style="margin-top:14px"><span class=em>${ic(s.i, 38)}</span><div><p class=eyebrow>${s.g}</p><h2>${s.n}</h2><small>${esc(s.d)}</small></div></div>
 ${req.query.saved ? '<div class=toast>✓ Saved. Changes are live.</div>' : ''}
 <form method=post data-f><input type=hidden name=csrf value="${req.session.csrf}">
 ${s.f.length ? `<div class="card rise" style="--i:1">${s.f.map(f => render(f, c, L)).join('')}</div>` : ''}
