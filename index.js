@@ -33,6 +33,7 @@ const DEFAULTS = {
   verifyRole: '', ticketCategory: '', ticketRole: '', ecoEnabled: false, ecoSymbol: '🪙', dailyAmount: 200,
   suggestChannel: '', boostChannel: '', boostMsg: 'Thanks {user} for boosting {server}! 💜', stickies: {}, giveaways: {},
   levelMsg: '{user} reached level {level}!', customCmds: {},
+  dashMode: 'manage', dashTrusted: [], dashRole: '',
 };
 const cfg = id => ({ ...DEFAULTS, ...(db.guilds[id] || {}) });
 const setCfg = (id, patch) => {
