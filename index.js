@@ -217,43 +217,38 @@ const ALIASES = { h: 'help', commands: 'help', av: 'avatar', pfp: 'avatar', ui: 
   flip: 'coinflip', cf: 'coinflip', mute: 'timeout', clear: 'purge', del: 'purge', warns: 'warnings', rem: 'remind', reminder: 'remind',
   math: 'calc', calculate: 'calc', slot: 'slots', steal: 'rob', ask: '8ball', icon: 'servericon', sicon: 'servericon', sb: 'softban', colour: 'color', hex: 'color', wouldyourather: 'wyr', spongebob: 'mock', headpat: 'pat', iqtest: 'iq', week: 'weekly', bot: 'invite',
   sbanner: 'serverbanner', perms: 'permissions', jp: 'joinpos', joined: 'joinpos', es: 'editsnipe', fm: 'firstmessage', bc: 'botclear', pu: 'purgeuser', dep: 'deposit', with: 'withdraw',
-  pw: 'password', b64: 'base64', big: 'enlarge', hi5: 'highfive', tod: 'truth', qotd: 'question', emojilist: 'emojis', chlist: 'channels', clapify: 'clap', vanish: 'hide' };
+  pw: 'password', b64: 'base64', big: 'enlarge', hi5: 'highfive', tod: 'truth', qotd: 'question', emojilist: 'emojis', chlist: 'channels', clapify: 'clap', vanish: 'hide',
+  // short forms for the commands people use most
+  k: 'kick', b: 'ban', hb: 'hardban', ub: 'unban', to: 'timeout', tm: 'timeout', um: 'unmute', untimeout: 'unmute', w: 'warn', cw: 'clearwarns', uw: 'unwarn',
+  p: 'purge', sm: 'slowmode', l: 'lock', ul: 'unlock', lockdown: 'lock', r: 'role', setnick: 'nick',
+  pong: 'ping', up: 'uptime', ri: 'roleinfo', inv: 'invite', sn: 'snipe', esnipe: 'editsnipe', lvl: 'rank', level: 'rank',
+  d: 'daily', wk: 'work', wallet: 'balance', cash: 'balance', bet: 'gamble', give: 'pay', send: 'pay', wd: 'withdraw',
+  gs: 'gstart', ge: 'gend', gr: 'greroll', giveaway: 'gstart', tp: 'ticketpanel', vp: 'verifypanel', br: 'buttonrole',
+  e: 'embed', ann: 'announce', sug: 'suggest', unst: 'unsticky', customcmd: 'cmd' };
 
 const catList = k => HELP.filter(h => h[0] === k);
-const helpRows = (sel, off, cmd) => {
-  const rows = [new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('help_cat').setPlaceholder('📂 Browse a category…').setDisabled(!!off)
-    .addOptions(Object.entries(CATS).map(([k, v]) => ({ label: v.n, value: k, description: `${catList(k).length} commands · ${v.d}`.slice(0, 100), emoji: v.e, default: sel === k }))))];
-  if (sel) rows.push(new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('help_cmd').setPlaceholder(`${CATS[sel].e} ${CATS[sel].n}: pick a command for details…`).setDisabled(!!off)
-    .addOptions(catList(sel).slice(0, 25).map(([, name, , desc]) => ({ label: name, value: name, description: desc.slice(0, 100), emoji: commands[name]?.perm ? '🔒' : '🔹', default: cmd === name })))));
-  rows.push(new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId('help_home').setLabel('Home').setEmoji('🏠').setStyle(ButtonStyle.Secondary).setDisabled(!!off || !sel),
-    ...(cmd ? [new ButtonBuilder().setCustomId('help_back').setLabel('Back').setEmoji('↩️').setStyle(ButtonStyle.Secondary).setDisabled(!!off)] : []),
-    ...(validUrl ? [new ButtonBuilder().setLabel('Dashboard').setEmoji('🌐').setStyle(ButtonStyle.Link).setURL(validUrl)] : []),
-    new ButtonBuilder().setCustomId('help_close').setLabel('Close').setEmoji('✖️').setStyle(ButtonStyle.Danger).setDisabled(!!off)));
-  return rows;
-};
-const helpHome = (c, u) => {
-  const cats = Object.entries(CATS).map(([k, v]) => `${v.e} **${v.n}** \`${catList(k).length}\`\n-# ${v.d}`).join('\n');
-  return emb(c, `Hey **${u.username}** 👋 I'm **${client.user.username}**: moderation, community tools, economy and fun in one bot.\n\n${cats}\n\n**Pick a category below**, then choose a command for details.${validUrl ? `\n🌐 [Open the dashboard](${validUrl})` : ''}`, `✨ ${client.user.username} · Help Center`)
-    .setThumbnail(client.user.displayAvatarURL({ size: 256 }))
-    .addFields({ name: '🔧 Prefix', value: `\`${c.prefix}\``, inline: true }, { name: '⌨️ Commands', value: `\`${HELP.length}\``, inline: true }, { name: '⏱️ Uptime', value: `\`${dur(client.uptime || 0)}\``, inline: true })
-    .setFooter({ text: c.footer || `Closes after 2 min idle · ${c.prefix}help <command> for quick info`, iconURL: u.displayAvatarURL() }).setTimestamp();
-};
-const helpCat = (c, k, u) => {
-  const v = CATS[k], list = catList(k);
-  return emb(c, `${v.d}\n\n` + list.map(([, name, usage, desc]) => `${commands[name]?.perm ? '🔒' : '▫️'} **\`${c.prefix}${usage}\`**\n-# ${desc}`).join('\n'), `${v.e} ${v.n} · ${list.length} commands`)
-    .setThumbnail(client.user.displayAvatarURL({ size: 128 }))
-    .setFooter({ text: `🔒 needs permission · pick a command below for details${c.footer ? ' · ' + c.footer : ''}`, iconURL: u.displayAvatarURL() });
+const helpRows = (sel, off) => [
+  new ActionRowBuilder().addComponents(new StringSelectMenuBuilder().setCustomId('help_cat').setPlaceholder('Choose a category').setDisabled(!!off)
+    .addOptions(Object.entries(CATS).map(([k, v]) => ({ label: v.n, value: k, description: `${catList(k).length} commands`, default: sel === k })))),
+  new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId('help_home').setLabel('Home').setStyle(ButtonStyle.Secondary).setDisabled(!!off || !sel),
+    ...(validUrl ? [new ButtonBuilder().setLabel('Dashboard').setStyle(ButtonStyle.Link).setURL(validUrl)] : []),
+    new ButtonBuilder().setCustomId('help_close').setLabel('Close').setStyle(ButtonStyle.Secondary).setDisabled(!!off))];
+const helpHome = c => emb(c, `Prefix: \`${c.prefix}\` · ${HELP.length} commands\n\n` + Object.entries(CATS).map(([k, v]) => `**${v.n}**: ${v.d}`).join('\n'), client.user.username)
+  .setFooter({ text: c.footer || `${c.prefix}help <command> for details on one command` });
+const helpCat = (c, k) => {
+  let t = '';
+  for (const [, , usage, desc] of catList(k)) { const l = `\`${c.prefix}${usage}\` ${desc}\n`; if (t.length + l.length > 3900) { t += '…'; break; } t += l; }
+  return emb(c, t, CATS[k].n).setFooter({ text: c.footer || `${c.prefix}help <command> for details` });
 };
 const helpCmd = (c, q) => {
   const name = Object.hasOwn(commands, q) ? q : Object.hasOwn(ALIASES, q) ? ALIASES[q] : null, h = HELP.find(x => x[1] === name);
   if (!h) return null;
   const pm = commands[name]?.perm, al = Object.entries(ALIASES).filter(([, v]) => v === name).map(([k]) => `\`${c.prefix}${k}\``);
-  const e = emb(c, `${h[3]}`, `${CATS[h[0]].e} ${c.prefix}${name}`).addFields(
-    { name: '📝 Usage', value: `\`${c.prefix}${h[2]}\`` },
-    { name: '📂 Category', value: CATS[h[0]].n, inline: true }, { name: '🔒 Permission', value: pm ? permName(pm) : 'Everyone', inline: true });
-  if (al.length) e.addFields({ name: '🔀 Aliases', value: al.join(' '), inline: true });
-  return e.setFooter({ text: '<required> · [optional] · a | b = pick one' });
+  const e = emb(c, h[3], `${c.prefix}${name}`).addFields({ name: 'Usage', value: `\`${c.prefix}${h[2]}\`` });
+  if (pm) e.addFields({ name: 'Needs', value: permName(pm), inline: true });
+  if (al.length) e.addFields({ name: 'Aliases', value: al.join(' '), inline: true });
+  return e.setFooter({ text: '<required>  [optional]  a | b = pick one' });
 };
 
 const JOKES = ['Why do programmers prefer dark mode? Because light attracts bugs.', "Why was the JavaScript developer sad? He didn't Node how to Express himself.",
@@ -291,21 +286,18 @@ const commands = {
   help: { run: async (m, a, c) => {
     const q = (a[0] || '').toLowerCase().replace(c.prefix, '');
     if (q) { const e = helpCmd(c, q); return e ? m.reply({ embeds: [e] }) : no(m, `No command named \`${q.slice(0, 30)}\`. Try \`${c.prefix}help\`.`); }
-    let cat = null, cm = null;
-    const msg = await m.reply({ embeds: [helpHome(c, m.author)], components: helpRows() });
+    let cat = null;
+    const msg = await m.reply({ embeds: [helpHome(c)], components: helpRows() });
     const col = msg.createMessageComponentCollector({ idle: 120000 });
     col.on('collect', async i => {
-      if (i.user.id !== m.author.id) return i.reply({ content: `Only ${m.author} can use this menu. Run \`${c.prefix}help\` to get your own.`, flags: 64 }).catch(() => {});
+      if (i.user.id !== m.author.id) return i.reply({ content: `This menu belongs to ${m.author.username}. Run \`${c.prefix}help\` for your own.`, flags: 64 }).catch(() => {});
       try {
         if (i.customId === 'help_close') { col.stop('closed'); return await i.message.delete(); }
-        if (i.customId === 'help_cat') { cat = i.values[0]; cm = null; }
-        else if (i.customId === 'help_cmd') cm = i.values[0];
-        else if (i.customId === 'help_back') cm = null;
-        else if (i.customId === 'help_home') cat = cm = null;
-        await i.update({ embeds: [cm ? helpCmd(c, cm) : cat ? helpCat(c, cat, m.author) : helpHome(c, m.author)], components: helpRows(cat, false, cm) });
+        cat = i.customId === 'help_cat' ? i.values[0] : null;
+        await i.update({ embeds: [cat ? helpCat(c, cat) : helpHome(c)], components: helpRows(cat) });
       } catch (e) { console.error(e); }
     });
-    col.on('end', (_, why) => { if (why !== 'closed') msg.edit({ components: helpRows(cat, true, cm) }).catch(() => {}); });
+    col.on('end', (_, why) => { if (why !== 'closed') msg.edit({ components: helpRows(cat, true) }).catch(() => {}); });
   } },
   ping: { run: async (m, a, c) => { const s = await m.reply({ embeds: [emb(c, '🏓 Pinging…')] });
     s.edit({ embeds: [emb(c, `**Gateway:** \`${Math.round(client.ws.ping)}ms\`\n**Roundtrip:** \`${s.createdTimestamp - m.createdTimestamp}ms\``, '🏓 Pong!')] }); } },
