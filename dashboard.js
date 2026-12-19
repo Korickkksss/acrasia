@@ -33,6 +33,7 @@ const ICONS = {
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>',
   pulse: '<path d="M3 12h4l3-8 4 16 3-8h4"/>',
   users: '<circle cx="9" cy="8" r="4"/><path d="M2 21c0-4 3-7 7-7s7 3 7 7"/><path d="M16 4a4 4 0 0 1 0 8"/><path d="M18 14c2.5.8 4 3.2 4 7"/>',
+  send: '<path d="M21 3 10.5 13.5"/><path d="M21 3l-6.5 18-4-7.5L3 9.5z"/>',
 };
 const ic = (n, s = 18) => `<svg class=i width="${s}" height="${s}" viewBox="0 0 24 24" fill=none stroke=currentColor stroke-width=1.8 stroke-linecap=round stroke-linejoin=round aria-hidden=true>${ICONS[n] || ''}</svg>`;
 const CATICON = { info: 'info', mod: 'ban', fun: 'game', eco: 'coins', gw: 'gift', panel: 'ticket', util: 'tool' };
@@ -208,6 +209,21 @@ body:has(.drawer) .wrap>:not(.top):not(.drawer):not(.bd):not(form){max-width:100
 body:has(.drawer) .wrap>form{max-width:1000px;margin:0 auto}
 body:has(.drawer) .bar{left:272px}
 .grid{grid-template-columns:repeat(3,1fr)}}
+/* v5 control center */
+.acard{scroll-margin-top:76px;overflow:visible}.acard h3{font-size:16px;text-transform:none;letter-spacing:0;color:#fff;margin-bottom:2px}.acard>p{margin:0 0 4px;color:var(--mut);font-size:13px}
+.acard .btn{margin-top:16px;max-width:none;padding:12px 20px;font-size:15px}.acard .btn:disabled{filter:grayscale(.3) brightness(.9)}
+.acard .btn.danger{background:linear-gradient(135deg,#ed4245,#b3272b);box-shadow:0 10px 30px -12px rgba(237,66,69,.8)}
+.toast{position:sticky;top:64px;z-index:6;white-space:pre-line;cursor:pointer}.toast a{color:#fff;text-decoration:underline;margin-left:10px;white-space:nowrap}
+.toast.keep{animation:none}.toast.keep:after{display:none}.toast.err{background:linear-gradient(135deg,#8a2a2d,#6e2023);border-color:#c0383c}
+.mem{position:relative;display:block}.mres{position:absolute;left:0;right:0;top:100%;z-index:7;margin-top:4px;display:block;background:#14161b;border:1px solid var(--line);border-radius:12px;overflow:hidden;box-shadow:0 14px 34px -10px rgba(0,0,0,.7)}.mres:empty{display:none}
+.mres button{display:flex;align-items:center;gap:10px;width:100%;padding:9px 12px;background:0;border:0;color:#e8eaee;font:inherit;text-align:left;cursor:pointer}.mres button:hover{background:rgba(var(--rgb),.16)}
+.mres img{width:24px;height:24px;border-radius:50%}.mres small{margin:0 0 0 auto}.pick{display:block;margin-top:5px;font-size:12px;color:var(--c)}
+.pvwrap{margin-top:16px;max-width:540px}.pvc{margin-bottom:6px;color:#dcdee3;white-space:pre-wrap;word-break:break-word}
+.pv{display:flex;border-radius:8px;overflow:hidden;background:#2b2d31;color:#dcdee3;font-size:14px}.pv:before{content:"";width:4px;flex:none;background:var(--ec,#5865F2)}
+.pvb{padding:10px 14px 12px;min-width:0;flex:1;overflow:hidden;word-break:break-word}.pvb>div:empty{display:none}.pvb img[hidden]{display:none}
+.pvth{float:right;width:64px;height:64px;border-radius:6px;object-fit:cover;margin:2px 0 8px 12px}.pva{font-size:13px;font-weight:600;margin-bottom:4px;color:#fff}
+.pvt{font-weight:700;color:#fff;margin-bottom:4px;font-size:15px}.pvd{white-space:pre-wrap}.pvf{display:grid;gap:8px;margin-top:8px}.pvf b{display:block;font-size:13px;color:#fff}.pvf span{white-space:pre-wrap}
+.pvi{display:block;max-width:100%;border-radius:6px;margin-top:10px}.pvft{margin-top:8px;font-size:12px;color:#a3a6ae;clear:both}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}`;
 
 const SCRIPT = `<script>(function(){
@@ -232,7 +248,19 @@ $$('.cchips button').forEach(function(b){b.onclick=function(){$$('.cchips button
 $$('.cgroup h3').forEach(function(h){h.onclick=function(){h.parentNode.classList.toggle('collapsed')}});
 $$('[data-count]').forEach(function(el){var to=+el.dataset.count,t0=performance.now();
 (function step(t){var p=Math.min(1,(t-t0)/1000),e=1-Math.pow(1-p,3);el.textContent=Math.round(to*e).toLocaleString();if(p<1)requestAnimationFrame(step)})(t0)});
-var t=$('.toast');if(t)setTimeout(function(){t.classList.add('out')},3200);
+var t=$('.toast');if(t){t.onclick=function(e){if(e.target.tagName!=='A')t.classList.add('out')};if(!t.classList.contains('keep'))setTimeout(function(){t.classList.add('out')},3200)}
+$$('.mem').forEach(function(w){var hid=w.querySelector('input[type=hidden]'),inp=w.querySelector('.ms'),res=w.querySelector('.mres'),pk=w.querySelector('.pick'),tm;
+function clr(){res.innerHTML=''}
+inp.addEventListener('input',function(){var v=inp.value.trim();hid.value=/^[0-9]{17,20}$/.test(v)?v:'';pk.textContent=hid.value?'Using ID '+hid.value:'';clearTimeout(tm);if(v.length<1||hid.value){clr();return}
+tm=setTimeout(function(){fetch(w.dataset.url+'?q='+encodeURIComponent(v),{credentials:'same-origin'}).then(function(r){return r.json()}).then(function(l){clr();l.forEach(function(u){var b=document.createElement('button');b.type='button';if(u.av){var im=document.createElement('img');im.src=u.av;im.alt='';b.appendChild(im)}var s=document.createElement('span');s.textContent=u.name;b.appendChild(s);var sm=document.createElement('small');sm.textContent=u.user;b.appendChild(sm);b.onclick=function(ev){ev.preventDefault();ev.stopPropagation();hid.value=u.id;inp.value=u.name;pk.textContent='Selected: '+u.user;clr()};res.appendChild(b)})}).catch(clr)},250)});
+document.addEventListener('click',function(e){if(!w.contains(e.target))clr()})});
+var pv=$('#pv');if(pv){var F=pv.closest('form'),NL=String.fromCharCode(10);
+var gv=function(n){return F.elements[n]?F.elements[n].value:''},st=function(k,v){var el=pv.querySelector('[data-e='+k+']');if(el)el.textContent=v},im2=function(k,v){var el=pv.querySelector('[data-e='+k+']');if(el){el.hidden=!/^https?:/i.test(v);if(!el.hidden)el.src=v}};
+function up(){pv.style.setProperty('--ec',gv('color')||'#5865F2');st('author',gv('author'));st('title',gv('title'));st('desc',gv('description'));st('content',gv('content'));
+st('footer',gv('footer')+(F.elements.stamp&&F.elements.stamp.checked?(gv('footer')?' \u2022 ':'')+'Today':''));im2('image',gv('image'));im2('thumb',gv('thumbnail'));
+var fb=pv.querySelector('[data-e=fields]');fb.innerHTML='';gv('fields').split(NL).slice(0,10).forEach(function(l){var p=l.split('|');if(p.length<2||!p[0].trim()||!p[1].trim())return;var d=document.createElement('div'),b=document.createElement('b'),s=document.createElement('span');b.textContent=p[0].trim();s.textContent=p[1].trim();d.appendChild(b);d.appendChild(s);fb.appendChild(d)})}
+F.addEventListener('input',up);F.addEventListener('change',up);up()}
+$$('form[data-a]').forEach(function(f){f.addEventListener('submit',function(e){if(f.dataset.confirm&&!confirm(f.dataset.confirm)){e.preventDefault();return}var b=f.querySelector('.btn');if(b){b.dataset.l=b.textContent;b.disabled=true;b.innerHTML='<span class=sp></span>Working\u2026'}})});
 var f=$('form[data-f]');if(f){f.addEventListener('input',function(){f.classList.add('dirty')});
 f.addEventListener('submit',function(){f.dataset.sub=1;var b=f.querySelector('.bar button');b.disabled=true;b.innerHTML='<span class=sp></span>Saving…'})}
 document.addEventListener('click',function(e){var c=e.target.closest('code');
@@ -246,14 +274,14 @@ document.addEventListener('pointermove',function(e){var s=e.target.closest&&e.ta
 document.addEventListener('click',function(e){var a=e.target.closest('a[href]');
 if(!a||e.defaultPrevented||e.metaKey||e.ctrlKey||e.shiftKey||e.button||a.target||a.origin!==location.origin||(a.hash&&a.pathname===location.pathname))return;
 e.preventDefault();document.body.classList.add('leaving');setTimeout(function(){location.href=a.href},170)});
-window.addEventListener('pageshow',function(){document.body.classList.remove('leaving')});
+window.addEventListener('pageshow',function(){document.body.classList.remove('leaving');$$('form[data-a] .btn').forEach(function(b){if(b.dataset.l){b.disabled=false;b.textContent=b.dataset.l}})});
 window.addEventListener('beforeunload',function(e){var f=$('form[data-f]');if(f&&f.classList.contains('dirty')&&!f.dataset.sub){e.preventDefault();e.returnValue=''}});
 })()</script>`;
 
 const fmtDur = ms => { const s = Math.floor(ms / 1000), d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
   return d ? `${d}d ${h}h` : h ? `${h}h ${m}m` : `${m}m`; };
 
-module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(), help = {} }) => {
+module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(), help = {}, actions: A }) => {
   const app = express();
   const { CLIENT_ID, CLIENT_SECRET, BASE_URL, SESSION_SECRET } = process.env;
   const REDIRECT = `${BASE_URL}/callback`;
@@ -354,6 +382,7 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
 <div class=bd id=bd></div>
 <nav class=drawer id=dr><div class=dh><b>${gIcon(g, 30, 'ph sm')}<span>${esc(g.name)}</span></b><button type=button id=mx aria-label=Close>${ic('x', 20)}</button></div>
 <a class="${cur === '' ? 'cur' : ''}" href="/g/${g.id}">${ic('home')} Overview</a><a class="${cur === 'commands' ? 'cur' : ''}" href="/g/${g.id}/commands">${ic('terminal')} All commands</a>
+<h4>Control center</h4>${A.PAGES.map(p => `<a class="${cur === 'do:' + p.id ? 'cur' : ''}" href="/g/${g.id}/do/${p.id}">${ic(p.i)} ${p.n}</a>`).join('')}
 ${G.map(gr => `<h4>${gr}</h4>${SYSTEMS.filter(s => s.g === gr).map(s => `<a class="${cur === s.id ? 'cur' : ''}" href="/g/${g.id}/${s.id}">${ic(s.i)} ${s.n}${s.a && s.a(c) ? '<span class=dot></span>' : ''}</a>`).join('')}`).join('')}</nav>
 ${body}${SCRIPT}`, c.color, `${title} · Dashboard`);
 
@@ -367,7 +396,7 @@ ${body}${SCRIPT}`, c.color, `${title} · Dashboard`);
     const tc = [...cmdUse.entries()].sort((x, y) => y[1] - x[1]).slice(0, 5), tmax = Math.max(1, ...tc.map(x => x[1]));
     const topCmds = () => `<div class="card rise" style="--i:${++i}"><h3>${ic('flame', 15)} Top commands · since restart</h3>${tc.length ? `<div class=bars>${tc.map(([n, k]) => `<div class=br><span>${esc(c.prefix + n)}</span><i style="--w:${Math.round(k / tmax * 100)}%"></i><b>${k}</b></div>`).join('')}</div>` : '<small>No commands used yet. Try one in your server!</small>'}</div>`;
     res.send(shell(g, c, `<div class="hero banner rise">${gIcon(g, 60)}<div><p class=eyebrow>Overview</p><h2>${esc(g.name)}</h2></div></div>
-<div class="quick rise" style="--i:1"><a href="/g/${g.id}/commands">${ic('terminal', 15)} Commands</a><a href="/g/${g.id}/moderation">${ic('ban', 15)} Moderation</a><a href="/g/${g.id}/automod">${ic('bot', 15)} Auto mod</a><a href="/g/${g.id}/welcome">${ic('login', 15)} Welcome</a><a href="/g/${g.id}/settings">${ic('settings', 15)} Settings</a></div>
+<div class="quick rise" style="--i:1"><a href="/g/${g.id}/do/send">${ic('send', 15)} Send embed</a><a href="/g/${g.id}/do/members">${ic('users', 15)} Member actions</a><a href="/g/${g.id}/commands">${ic('terminal', 15)} Commands</a><a href="/g/${g.id}/moderation">${ic('ban', 15)} Moderation</a><a href="/g/${g.id}/automod">${ic('bot', 15)} Auto mod</a><a href="/g/${g.id}/welcome">${ic('login', 15)} Welcome</a><a href="/g/${g.id}/settings">${ic('settings', 15)} Settings</a></div>
 <div class=stats>
 <div class="stat rise" style="--i:${++i}"><b data-count="${g.memberCount}">${g.memberCount}</b>Members</div>
 <div class="stat rise" style="--i:${++i}"><b><span data-count="${on}">${on}</span> / ${togglable}</b>Systems active<span class=meter><b style="width:${Math.round(on / Math.max(1, togglable) * 100)}%"></b></span></div>
@@ -378,6 +407,8 @@ ${body}${SCRIPT}`, c.color, `${title} · Dashboard`);
 ${topCmds()}
 <div class="card rise" style="--i:${++i}"><h3>Activity · last 24 hours</h3><b style="font-size:24px" data-count="${total}">${total}</b> <small style="display:inline">messages since the bot last restarted</small>
 <div class=chart>${v.map((n, k) => `<i style="--i:${k};height:${Math.max(5, n / max * 100)}%" title="${n} messages"></i>`).join('')}</div><div class=axis><span>24h ago</span><span>12h</span><span>now</span></div></div>
+<p class=eyebrow style="margin:20px 2px 8px">Control center · run commands from here</p>
+<div class=grid>${A.PAGES.map((p, k) => `<a class="sys rise" style="--i:${k + 6}" href="/g/${g.id}/do/${p.id}"><span class=ic>${ic(p.i, 24)}</span><b>${p.n}</b><small>${esc(p.d)}</small><span class=st><span></span><span>Open ›</span></span></a>`).join('')}</div>
 <div class=tools><div class=search>${ic('search', 16)}<input id=q type=search placeholder="Search systems…" autocomplete=off></div>
 <div class=chips><button type=button class=on>All systems</button>${G.map(x => `<button type=button data-g="${x}">${x}</button>`).join('')}</div></div>
 <div class=grid>${SYSTEMS.map((s, k) => `<a class="sys rise" style="--i:${Math.min(k, 12) + 6}" data-g="${s.g}" data-s="${esc((s.n + ' ' + s.d + ' ' + s.g).toLowerCase())}" href="/g/${g.id}/${s.id}"><span class=ic>${ic(s.i, 24)}</span><b>${s.n}</b><small>${esc(s.d)}</small>
@@ -395,6 +426,59 @@ ${Object.entries(CATS).map(([k, v], i) => { const list = HELP.filter(x => x[0] =
   return `<div class="card cgroup rise" data-c="${k}" style="--i:${i + 2}"><h3><span>${ic(CATICON[k] || 'info', 16)} ${esc(v.n)}</span><em>${list.length}</em></h3><div class=acc><div>${list.map(([, name, usage, desc]) =>
     `<div class=cmdrow data-s="${esc((name + ' ' + usage + ' ' + desc).toLowerCase())}"><div class=crow1><code>${esc(c.prefix + usage)}</code>${perms[name] ? `<span class=perm>${ic('lock', 11)} ${esc(perms[name])}</span>` : ''}</div><span>${esc(desc)}</span></div>`).join('')}</div></div></div>`; }).join('') || '<p class=empty>Command list unavailable.</p>'}
 <p class=empty id=cnone hidden>No commands match your search</p>`, 'commands', 'Commands'));
+  });
+
+  // ---- control center: run actions from the dashboard ----
+  app.get('/g/:id/api/members', need, guard, async (req, res) => {
+    const q = String(req.query.q || '').trim().slice(0, 32); if (!q) return res.json([]);
+    const l = await req.g.members.search({ query: q, limit: 8 }).catch(() => null);
+    res.json(l ? [...l.values()].map(m => ({ id: m.id, name: m.displayName, user: m.user.username, av: m.displayAvatarURL({ size: 32, extension: 'png', forceStatic: true }) })) : []);
+  });
+
+  app.get('/g/:id/do/:page', need, guard, (req, res) => {
+    const p = A.PAGES.find(x => x.id === req.params.page); if (!p) return res.status(404).send('Unknown page');
+    const g = req.g, c = cfg(g.id), ch = [...g.channels.cache.values()].sort((a, b) => a.rawPosition - b.rawPosition);
+    const L = { text: ch.filter(x => x.type === 0 || x.type === 5), roles: [...g.roles.cache.filter(r => r.id !== g.id && !r.managed).sort((a, b) => b.position - a.position).values()] };
+    const fl = req.session.flash; delete req.session.flash;
+    const acts = A.ACTIONS.filter(a => a.page === p.id);
+    const choose = (k, items) => `<select name=${k} required><option value="" disabled selected>Choose…</option>${items.map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join('')}</select>`;
+    const aField = f => {
+      const dv = typeof f.def === 'function' ? f.def(c) : f.def;
+      switch (f.t) {
+        case 'tog': return `<label class=row><span>${f.l}<small>${esc(f.h || '')}</small></span><input type=checkbox name=${f.k}><i></i></label>`;
+        case 'text': return field(f.l, `<input name=${f.k} maxlength=${f.max || 500} value="${esc(dv ?? '')}">`, f.h);
+        case 'area': return field(f.l, `<textarea name=${f.k} rows=${f.rows || 3} maxlength=${f.max || 2000}>${esc(dv ?? '')}</textarea>`, f.h);
+        case 'num': return field(f.l, `<input type=number name=${f.k} ${f.min != null ? `min=${f.min}` : ''} ${f.max != null ? `max=${f.max}` : ''} value="${esc(dv ?? '')}">`, f.h);
+        case 'color': return field(f.l, `<input type=color name=${f.k} value="${esc(dv || '#5865F2')}">`, f.h);
+        case 'sel': return field(f.l, `<select name=${f.k}>${f.o.map(([v, n]) => `<option value="${v}">${esc(n)}</option>`).join('')}</select>`, f.h);
+        case 'chan': return field(f.l, choose(f.k, L.text.map(x => [x.id, '#' + x.name])), f.h);
+        case 'role': return field(f.l, choose(f.k, L.roles.map(x => [x.id, x.name])), f.h);
+        case 'gw': { const list = Object.entries(c.giveaways || {}).filter(([, v]) => f.mode === 'active' ? !v.done : v.done);
+          return field(f.l, list.length ? choose(f.k, list.map(([id, v]) => [id, `${v.prize} · ${v.entries.length} entries`])) : '<select disabled><option>Nothing here yet</option></select>', f.h); }
+        case 'member': return `<label class=f>${f.l}<span class=mem data-url="/g/${g.id}/api/members"><input type=hidden name=${f.k}><input class=ms placeholder="Search by name, or paste a user ID" autocomplete=off><span class=mres></span><span class=pick></span></span>${f.h ? `<small>${esc(f.h)}</small>` : ''}</label>`;
+      }
+    };
+    const preview = '<div class=pvwrap id=pv><div class=pvc data-e=content></div><div class=pv><div class=pvb><img class=pvth data-e=thumb alt="" hidden referrerpolicy=no-referrer><div class=pva data-e=author></div><div class=pvt data-e=title></div><div class=pvd data-e=desc></div><div class=pvf data-e=fields></div><img class=pvi data-e=image alt="" hidden referrerpolicy=no-referrer><div class=pvft data-e=footer></div></div></div></div>';
+    const card = (a, i) => `<form class="card acard rise" id="${a.id}" style="--i:${Math.min(i, 8) + 1}" method=post action="/g/${g.id}/do/${p.id}/${a.id}" data-a ${a.confirm ? `data-confirm="${esc(a.confirm)}"` : ''}>
+<input type=hidden name=csrf value="${req.session.csrf}"><h3>${a.n}</h3><p>${esc(a.d)}</p>${a.f.map(aField).join('')}${a.pv ? preview : ''}<button class="btn ${a.danger ? 'danger' : ''}">${esc(a.btn || 'Run')}</button></form>`;
+    res.send(shell(g, c, `<a class=ghost href="/g/${g.id}" style="display:inline-block;margin-top:6px">← Overview</a>
+<div class="hero rise" style="margin-top:14px"><span class=em>${ic(p.i, 38)}</span><div><p class=eyebrow>Control center</p><h2>${p.n}</h2><small>${esc(p.d)} Changes happen on your server instantly.</small></div></div>
+${fl ? `<div class="toast ${fl.ok ? '' : 'err'} ${!fl.ok || fl.u ? 'keep' : ''}">${fl.ok ? '✓' : '✕'} ${esc(fl.m)}${fl.u ? `<a href="${esc(fl.u)}" target=_blank rel=noopener>Open in Discord ›</a>` : ''}</div>` : ''}
+${acts.length > 1 ? `<div class="quick rise" style="--i:1">${acts.map(a => `<a href="#${a.id}">${esc(a.n)}</a>`).join('')}</div>` : ''}
+${acts.map(card).join('')}`, 'do:' + p.id, p.n));
+  });
+
+  app.post('/g/:id/do/:page/:action', need, guard, async (req, res) => {
+    if (req.body.csrf !== req.session.csrf) return res.status(403).send('Bad token');
+    const a = A.ACTIONS.find(x => x.id === req.params.action && x.page === req.params.page); if (!a) return res.status(404).send('Unknown action');
+    try {
+      const x = await A.context(req.g, req.session.user.id), r = [].concat(await A.exec(a.id, x, req.body));
+      req.session.flash = { ok: 1, m: r[0], u: /^https:\/\/discord\.com\//.test(r[1] || '') ? r[1] : '' };
+    } catch (e) {
+      if (!(e instanceof A.Fail)) console.error(e);
+      req.session.flash = { ok: 0, m: e instanceof A.Fail ? e.message : 'Discord refused that. Check my permissions and that my role is above the target.' };
+    }
+    res.redirect(`/g/${req.g.id}/do/${req.params.page}#${a.id}`);
   });
 
   // ---- system pages ----
