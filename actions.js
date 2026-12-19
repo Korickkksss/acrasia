@@ -199,7 +199,7 @@ module.exports = H => {
         audit(x, `posted a button role for ${r.name} in ${ch}`); return [`Button role posted in #${ch.name}.`, m.url]; } },
 
     // ---------- giveaways ----------
-    { id: 'gstart', page: 'giveaways', n: 'Start a giveaway', d: 'Members enter with a button. The bot draws winners automatically.', btn: 'Start giveaway', perm: P.Flags.ManageGuild, f: [
+    { id: 'gstart', page: 'giveaways', n: 'Start a giveaway', d: 'Members enter with a button. The bot draws winners automatically.', btn: 'Start giveaway', f: [
       CH, { k: 'prize', t: 'text', l: 'Prize', max: 200 }, { k: 'winners', t: 'num', l: 'Winners', min: 1, max: 20, def: 1 },
       { k: 'amount', t: 'num', l: 'Lasts', min: 1, max: 999, def: 1 }, modes('unit', 'Time unit', [['h', 'Hours'], ['m', 'Minutes'], ['d', 'Days']])],
       run: async (x, b) => { const ch = chan(x, b.channel), amt = num(b.amount, 1, 999, 0), mult = { m: 6e4, h: 36e5, d: 864e5 }[b.unit], w = num(b.winners, 1, 20, 0), prize = str(b.prize, 200);
@@ -208,18 +208,18 @@ module.exports = H => {
         const m = await ch.send({ embeds: [emb(x.c, `Press the button to enter!\n\n⏰ Ends ${ts(end)}\n🏆 Winners: **${w}**\n👤 Hosted by ${x.actor}`, `🎉 ${prize}`)], components: [btn('gw', 'Enter', '🎉')] });
         setCfg(x.g.id, { giveaways: { ...cfg(x.g.id).giveaways, [m.id]: { ch: ch.id, end, w, prize, entries: [], done: false } } }); schedGw(x.g.id, m.id);
         audit(x, `started a giveaway for **${prize}** in ${ch}`); return [`Giveaway started in #${ch.name}.`, m.url]; } },
-    { id: 'gend', page: 'giveaways', n: 'End a giveaway now', d: 'Draws the winners right away.', btn: 'End giveaway', perm: P.Flags.ManageGuild, f: [{ k: 'giveaway', t: 'gw', mode: 'active', l: 'Active giveaway' }],
+    { id: 'gend', page: 'giveaways', n: 'End a giveaway now', d: 'Draws the winners right away.', btn: 'End giveaway', f: [{ k: 'giveaway', t: 'gw', mode: 'active', l: 'Active giveaway' }],
       run: async (x, b) => { if (!(await endGw(x.g.id, str(b.giveaway, 30)))) bad('That giveaway is not active.'); audit(x, 'ended a giveaway'); return 'Giveaway ended.'; } },
-    { id: 'greroll', page: 'giveaways', n: 'Reroll winners', d: 'Pick new winners for a finished giveaway.', btn: 'Reroll', perm: P.Flags.ManageGuild, f: [{ k: 'giveaway', t: 'gw', mode: 'ended', l: 'Finished giveaway' }],
+    { id: 'greroll', page: 'giveaways', n: 'Reroll winners', d: 'Pick new winners for a finished giveaway.', btn: 'Reroll', f: [{ k: 'giveaway', t: 'gw', mode: 'ended', l: 'Finished giveaway' }],
       run: async (x, b) => { if (!(await endGw(x.g.id, str(b.giveaway, 30), true))) bad('That giveaway has not ended yet.'); audit(x, 'rerolled a giveaway'); return 'Rerolled.'; } },
 
     // ---------- economy ----------
-    { id: 'eco', page: 'economy', n: 'Adjust a wallet', d: 'Give, take or set coins for a member.', btn: 'Update wallet', perm: P.Flags.ManageGuild, f: [
+    { id: 'eco', page: 'economy', n: 'Adjust a wallet', d: 'Give, take or set coins for a member.', btn: 'Update wallet', f: [
       MEM, modes('mode', 'Action', [['give', 'Give coins'], ['take', 'Take coins'], ['set', 'Set wallet to']]), { k: 'amount', t: 'num', l: 'Amount', min: 0, max: 1000000000, def: 100 }],
       run: async (x, b) => { const t = await member(x, b.member); if (t.user.bot) bad('Bots have no wallet.'); const n = num(b.amount, 0, 1e9, NaN); if (Number.isNaN(n)) bad('Type an amount.');
         const g = x.g.id, before = bal(g, t.id); addBal(g, t.id, b.mode === 'take' ? -n : b.mode === 'set' ? n - before : n);
         audit(x, `${b.mode === 'set' ? 'set' : b.mode === 'take' ? 'took coins from' : 'gave coins to'} ${t} (${n})`); return `${t.user.username}'s wallet: ${before} → ${bal(g, t.id)} ${cfg(g).ecoSymbol}`; } },
-    { id: 'xp', page: 'economy', n: 'Adjust XP or level', d: 'Add XP, set XP, or jump straight to a level.', btn: 'Update XP', perm: P.Flags.ManageGuild, f: [
+    { id: 'xp', page: 'economy', n: 'Adjust XP or level', d: 'Add XP, set XP, or jump straight to a level.', btn: 'Update XP', f: [
       MEM, modes('mode', 'Action', [['add', 'Add XP'], ['set', 'Set XP to'], ['level', 'Set level to']]), { k: 'amount', t: 'num', l: 'Amount', min: 0, max: 100000000, def: 100 }],
       run: async (x, b) => { const t = await member(x, b.member); if (t.user.bot) bad('Bots do not earn XP.'); const n = num(b.amount, 0, 1e8, NaN); if (Number.isNaN(n)) bad('Type an amount.');
         const k = `${x.g.id}:${t.id}`, cur = db.xp[k] || 0; db.xp[k] = Math.max(0, b.mode === 'add' ? cur + n : b.mode === 'level' ? 100 * Math.min(n, 1000) ** 2 : n); saveXp(k);
@@ -236,10 +236,19 @@ module.exports = H => {
   ];
 
   // the person using the dashboard must still be a manager of the server right now
+  // who may open the dashboard (checked live on every request, so changes apply instantly):
+  //  manage  = Manage Server (default) | admin = Administrators | trusted = owner + trusted users/role
+  // the server owner always has access
+  const access = async (g, uid) => {
+    const m = await g.members.fetch(uid).catch(() => null); if (!m) return null;
+    if (g.ownerId === uid) return m;
+    const c = cfg(g.id);
+    if (c.dashMode === 'trusted') return (c.dashTrusted.includes(uid) || (c.dashRole && m.roles.cache.has(c.dashRole))) ? m : null;
+    return m.permissions.has(c.dashMode === 'admin' ? P.Flags.Administrator : P.Flags.ManageGuild) ? m : null;
+  };
   const context = async (g, uid) => {
-    const actor = await g.members.fetch(uid).catch(() => null);
-    if (!actor) bad('You are not a member of this server.');
-    if (!actor.permissions.has(P.Flags.ManageGuild)) bad('You need the Manage Server permission to use the control center.');
+    const actor = await access(g, uid);
+    if (!actor) bad('You do not have dashboard access to this server.');
     return { g, actor, c: cfg(g.id) };
   };
   const exec = async (id, x, b) => {
@@ -248,5 +257,5 @@ module.exports = H => {
     return a.run(x, b);
   };
 
-  return { PAGES, ACTIONS, context, exec, Fail };
+  return { PAGES, ACTIONS, access, context, exec, Fail };
 };
