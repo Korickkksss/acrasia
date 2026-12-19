@@ -1,13 +1,13 @@
 // Dashboard actions: every command you can run in Discord, runnable from the dashboard instead.
 // Each action checks that the person using the dashboard really has the Discord permission
 // (and role hierarchy) for it, so the dashboard can never do more than the user could in Discord.
-const { EmbedBuilder, PermissionsBitField: P } = require('discord.js');
+const { EmbedBuilder, PermissionsBitField: P, Collection } = require('discord.js');
 
 class Fail extends Error {}
 const bad = m => { throw new Fail(m); };
 
 module.exports = H => {
-  const { cfg, setCfg, emb, log, btn, schedGw, endGw, bal, addBal, db, saveXp, ts, pick, WYR, permName } = H;
+  const { cfg, setCfg, emb, log, btn, schedGw, endGw, bal, addBal, db, saveXp, ts, pick, WYR, permName, commands } = H;
 
   const URLRX = /^https?:\/\/\S+$/i;
   const num = (v, lo, hi, d) => { const n = parseInt(v); return Number.isNaN(n) ? d : Math.min(hi, Math.max(lo, n)); };
@@ -257,5 +257,56 @@ module.exports = H => {
     return a.run(x, b);
   };
 
-  return { PAGES, ACTIONS, access, context, exec, Fail };
+  // ---------- generic command runner: any chat command, run from the dashboard ----------
+  // The dashboard builds the arguments from form fields, we turn them into a fake "message" and call
+  // the very same command code the chat uses. Output is posted in the channel the person picked.
+  // The person's own Discord permissions and role hierarchy are checked exactly like in chat.
+  const NORUN = {
+    purge: ['Use Channel Tools: Purge messages', 'channels#purge'],
+    pin: ['Needs a replied message, use it in Discord', ''],
+    unpin: ['Needs a replied message, use it in Discord', ''],
+  };
+  const compose = b => {
+    const parts = [];
+    const keys = Object.keys(b).filter(k => /^[mrcst]\d+$/.test(k)).sort((p, q) => p.slice(1) - q.slice(1));
+    for (const k of keys) {
+      const v = str(b[k], 1500), t = k[0];
+      if (!v) { if (b['q' + k.slice(1)]) bad('Fill in every required field.'); continue; }
+      if (t === 'm') parts.push(/^\d{17,20}$/.test(v) ? `<@${v}>` : bad('Pick a member, or paste a valid user ID.'));
+      else if (t === 'r') parts.push(/^\d{17,20}$/.test(v) ? `<@&${v}>` : bad('Pick a role.'));
+      else if (t === 'c') parts.push(/^\d{17,20}$/.test(v) ? `<#${v}>` : bad('Pick a channel.'));
+      else parts.push(v);
+    }
+    return parts.join(' ');
+  };
+  const runCommand = async (x, key, b) => {
+    key = String(key || '').toLowerCase();
+    if (!Object.hasOwn(commands, key)) bad('Unknown command.');
+    if (Object.hasOwn(NORUN, key)) bad(NORUN[key][0] + '.');
+    const cmd = commands[key];
+    if (cmd.perm && !x.actor.permissions.has(cmd.perm)) bad(`You need the ${permName(cmd.perm)} permission for this.`);
+    const ch = chan(x, b.channel);
+    const raw = compose(b), content = `${x.c.prefix}${key} ${raw}`.trim();
+    const grab = re => [...new Set([...content.matchAll(re)].map(m => m[1]))].slice(0, 10);
+    const users = new Collection(), members = new Collection(), roles = new Collection(), channels = new Collection();
+    for (const id of grab(/<@!?(\d{17,20})>/g)) {
+      const mem = await x.g.members.fetch(id).catch(() => null);
+      if (mem) { members.set(id, mem); users.set(id, mem.user); continue; }
+      const u = await x.g.client.users.fetch(id).catch(() => null); if (u) users.set(id, u);
+    }
+    for (const id of grab(/<@&(\d{17,20})>/g)) { const r = x.g.roles.cache.get(id); if (r) roles.set(id, r); }
+    for (const id of grab(/<#(\d{17,20})>/g)) { const c = x.g.channels.cache.get(id); if (c) channels.set(id, c); }
+    if (cmd.hier) {
+      const tm = members.first();
+      if (tm && x.g.ownerId !== x.actor.id && tm.roles.highest.position >= x.actor.roles.highest.position) bad('You cannot act on someone with an equal or higher role.');
+    }
+    const shim = { id: '0', guild: x.g, guildId: x.g.id, channel: ch, channelId: ch.id, author: x.actor.user, member: x.actor, content,
+      createdTimestamp: Date.now(), reference: null, mentions: { users, members, roles, channels }, reply: o => ch.send(o), delete: async () => {} };
+    try { await cmd.run(shim, raw.split(/\s+/).filter(Boolean), x.c); }
+    catch (e) { console.error(e); bad('Discord refused that. Check my permissions in that channel and my role position.'); }
+    audit(x, `ran \`${x.c.prefix}${key}\` in ${ch}`);
+    return `Ran ${x.c.prefix}${key} in #${ch.name}. The result was posted there.`;
+  };
+
+  return { PAGES, ACTIONS, access, context, exec, runCommand, NORUN, Fail };
 };
