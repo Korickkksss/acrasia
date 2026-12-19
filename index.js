@@ -119,7 +119,7 @@ const HELP = [
   ['mod', 'nuke', 'nuke confirm', 'Clone this channel and delete the old one (wipes messages).'],
   ['mod', 'role', 'role add|remove @user @role', 'Add or remove a role.'],
   ['mod', 'nick', 'nick @user <name>', 'Change a nickname (empty name resets it).'],
-  ['fun', 'poll', 'poll <question>', 'Start a 👍 / 👎 poll.'],
+  ['fun', 'poll', 'poll <question>', 'Start a thumbs up / thumbs down poll.'],
   ['fun', '8ball', '8ball <question>', 'Ask the magic 8-ball.'],
   ['fun', 'coinflip', 'coinflip', 'Heads or tails.'],
   ['fun', 'dice', 'dice', 'Roll a six-sided die.'],
@@ -172,11 +172,51 @@ const HELP = [
   ['eco', 'beg', 'beg', 'Beg for spare change (5 min cooldown).'],
   ['util', 'qr', 'qr <text or link>', 'Generate a QR code.'],
   ['util', 'color', 'color <#hex>', 'Preview a color.'],
+  ['info', 'serverbanner', 'serverbanner', 'Show the server banner in full size.'],
+  ['info', 'boosters', 'boosters', 'List everyone boosting the server.'],
+  ['info', 'bots', 'bots', 'List the bots in this server.'],
+  ['info', 'inrole', 'inrole @role', 'List the members who have a role.'],
+  ['info', 'emojis', 'emojis', 'Show every custom emoji of this server.'],
+  ['info', 'joinpos', 'joinpos [@user]', 'Join position: who joined first, second, and so on.'],
+  ['info', 'permissions', 'permissions [@user]', 'List the permissions a member has.'],
+  ['info', 'channels', 'channels', 'List the text and voice channels.'],
+  ['info', 'snowflake', 'snowflake <id>', 'Find out when any Discord ID was created.'],
+  ['info', 'firstmessage', 'firstmessage', 'Jump to the first message of this channel.'],
+  ['info', 'editsnipe', 'editsnipe', 'Show the last edited message in this channel.'],
+  ['mod', 'hide', 'hide', 'Hide this channel from everyone.'],
+  ['mod', 'unhide', 'unhide', 'Make this channel visible again.'],
+  ['mod', 'rename', 'rename <name>', 'Rename this channel.'],
+  ['mod', 'dehoist', 'dehoist', 'Fix nicknames that start with symbols to hoist above others.'],
+  ['mod', 'pin', 'pin', 'Reply to a message with this to pin it.'],
+  ['mod', 'unpin', 'unpin', 'Reply to a pinned message with this to unpin it.'],
+  ['mod', 'botclear', 'botclear', 'Delete the recent messages sent by bots.'],
+  ['mod', 'purgeuser', 'purgeuser @user [amount]', 'Delete the recent messages of one member.'],
+  ['fun', 'roast', 'roast @user', 'A friendly roast.'],
+  ['fun', 'compliment', 'compliment @user', 'Say something nice to someone.'],
+  ['fun', 'kiss', 'kiss @user', 'Give someone a kiss.'],
+  ['fun', 'cuddle', 'cuddle @user', 'Cuddle someone.'],
+  ['fun', 'bite', 'bite @user', 'Bite someone (playfully).'],
+  ['fun', 'highfive', 'highfive @user', 'Give someone a high five.'],
+  ['fun', 'truth', 'truth', 'A random truth question.'],
+  ['fun', 'dare', 'dare', 'A random dare.'],
+  ['fun', 'question', 'question', 'A random conversation starter.'],
+  ['fun', 'emojify', 'emojify <text>', 'Turn text into big letter emojis.'],
+  ['fun', 'clap', 'clap <text>', 'Put clap emojis between every word.'],
+  ['fun', 'simp', 'simp [@user]', 'Measure the simp level.'],
+  ['eco', 'deposit', 'deposit <amount|all>', 'Move coins to your bank where they cannot be robbed.'],
+  ['eco', 'withdraw', 'withdraw <amount|all>', 'Take coins out of your bank.'],
+  ['eco', 'crime', 'crime', 'Risky money, big reward or a fine (2 h cooldown).'],
+  ['eco', 'fish', 'fish', 'Go fishing for coins (10 min cooldown).'],
+  ['util', 'password', 'password [length]', 'Generate a strong password and DM it to you.'],
+  ['util', 'base64', 'base64 encode|decode <text>', 'Encode or decode Base64.'],
+  ['util', 'enlarge', 'enlarge <emoji>', 'Show a custom emoji in full size.'],
 ];
 const ALIASES = { h: 'help', commands: 'help', av: 'avatar', pfp: 'avatar', ui: 'userinfo', whois: 'userinfo', si: 'serverinfo', server: 'serverinfo',
   ci: 'channelinfo', bi: 'botinfo', stats: 'botinfo', mc: 'membercount', lb: 'leaderboard', top: 'leaderboard', bal: 'balance', rich: 'richest',
   flip: 'coinflip', cf: 'coinflip', mute: 'timeout', clear: 'purge', del: 'purge', warns: 'warnings', rem: 'remind', reminder: 'remind',
-  math: 'calc', calculate: 'calc', slot: 'slots', steal: 'rob', ask: '8ball', icon: 'servericon', sicon: 'servericon', sb: 'softban', colour: 'color', hex: 'color', wouldyourather: 'wyr', spongebob: 'mock', headpat: 'pat', iqtest: 'iq', week: 'weekly', bot: 'invite' };
+  math: 'calc', calculate: 'calc', slot: 'slots', steal: 'rob', ask: '8ball', icon: 'servericon', sicon: 'servericon', sb: 'softban', colour: 'color', hex: 'color', wouldyourather: 'wyr', spongebob: 'mock', headpat: 'pat', iqtest: 'iq', week: 'weekly', bot: 'invite',
+  sbanner: 'serverbanner', perms: 'permissions', jp: 'joinpos', joined: 'joinpos', es: 'editsnipe', fm: 'firstmessage', bc: 'botclear', pu: 'purgeuser', dep: 'deposit', with: 'withdraw',
+  pw: 'password', b64: 'base64', big: 'enlarge', hi5: 'highfive', tod: 'truth', qotd: 'question', emojilist: 'emojis', chlist: 'channels', clapify: 'clap', vanish: 'hide' };
 
 const catList = k => HELP.filter(h => h[0] === k);
 const helpRows = (sel, off, cmd) => {
@@ -227,6 +267,23 @@ const WYR = [['be able to fly', 'be invisible'], ['never use social media again'
   ['live without music', 'live without TV'], ['always be 10 min late', 'always be 20 min early'], ['speak every language', 'talk to animals'],
   ['have a rewind button for life', 'have a pause button for life'], ['fight 1 horse-sized duck', 'fight 100 duck-sized horses'], ['be the funniest person alive', 'be the smartest person alive']];
 const INVITE_PERMS = ['ViewChannel', 'SendMessages', 'EmbedLinks', 'ReadMessageHistory', 'AddReactions', 'ManageMessages', 'ManageChannels', 'ManageRoles', 'ManageNicknames', 'KickMembers', 'BanMembers', 'ModerateMembers', 'MoveMembers'];
+
+// ---------- v5 data and helpers ----------
+const ROASTS = ["you have the energy of a phone at 1% that refuses to find a charger.", "you are proof that autocorrect cannot fix everything.", "your Wi-Fi password is probably 'password' and you still lose connection.",
+  "you type 'brb' and disappear for three business days.", "you are the human version of a loading screen.", "you bring so much confusion to a group chat that mute was invented for you.", "even your shadow takes breaks from you."];
+const COMPLIMENTS = ["you make this server a better place.", "your sense of humor is elite.", "you are the kind of person people are glad to see online.", "you have great taste, it shows.",
+  "you light up every chat you walk into.", "you are more helpful than you realize.", "you are doing better than you think."];
+const TRUTHS = ['What is the most embarrassing thing you have done online?', 'What is a habit you hide from everyone?', 'Who in this server would you trust with a secret?', 'What is the last lie you told?',
+  'What is your most unpopular opinion?', 'What song do you secretly love but never admit?', 'What is the worst gift you have ever received?'];
+const DARES = ['Change your nickname to something silly for 1 hour.', 'Send the 5th photo in your gallery (keep it clean).', 'Talk only in emojis for the next 10 minutes.', 'Write a poem about the last thing you ate.',
+  'Compliment the next 3 people who talk.', 'Do your best impression of the bot.', 'Use only lowercase letters for the next 15 minutes.'];
+const QUESTIONS = ['If you could have dinner with anyone, who would it be?', 'What is the best thing that happened to you this week?', 'What game could you play forever?', 'Which skill would you master instantly?',
+  'What is your comfort show?', 'Mountains or beach?', 'What would you do with a free day and no limits?', 'What is the best app on your phone?'];
+const editSnipes = new Map();
+const bank = (g, u) => db.xp[`bank:${g}:${u}`] || 0;
+const addBank = (g, u, n) => { const k = `bank:${g}:${u}`; db.xp[k] = Math.max(0, (db.xp[k] || 0) + n); saveXp(k); return db.xp[k]; };
+const interact = (name, verb) => ({ run: (m, a, c) => { const t = m.mentions.users.first(); if (!t) return no(m, `Usage: \`${name} @user\``);
+  m.reply({ embeds: [emb(c, `**${m.author.username}** ${verb} **${t.username}**!`)] }); } });
 
 const commands = {
   // ----- info -----
@@ -371,7 +428,7 @@ const commands = {
 
   // ----- economy -----
   balance: { run: (m, a, c) => { if (!c.ecoEnabled) return ecoOff(m); const u = m.mentions.users.first() || m.author;
-    m.reply({ embeds: [emb(c, `${c.ecoSymbol} **${bal(m.guild.id, u.id)}**`, `${u.username}'s wallet`).setThumbnail(u.displayAvatarURL())] }); } },
+    m.reply({ embeds: [emb(c, `**Wallet:** ${c.ecoSymbol} ${bal(m.guild.id, u.id)}\n**Bank:** ${c.ecoSymbol} ${bank(m.guild.id, u.id)}\n-# Bank coins cannot be robbed. Use deposit and withdraw.`, `${u.username}'s balance`).setThumbnail(u.displayAvatarURL())] }); } },
   daily: { run: (m, a, c) => { if (!c.ecoEnabled) return ecoOff(m);
     const k = `cd:daily:${m.guild.id}:${m.author.id}`, now = Math.floor(Date.now() / 1000), left = (db.xp[k] || 0) + 86400 - now;
     if (left > 0) return no(m, `Come back ${ts((now + left) * 1000)}.`);
@@ -479,6 +536,96 @@ const commands = {
     const hex = x[1].toLowerCase(), n = parseInt(hex, 16);
     m.reply({ embeds: [emb(c, `**#${hex.toUpperCase()}**`, '🎨 Color preview').setColor(n).setThumbnail(`https://singlecolorimage.com/get/${hex}/120x120`).addFields(
       { name: 'RGB', value: `\`${n >> 16}, ${n >> 8 & 255}, ${n & 255}\``, inline: true }, { name: 'Decimal', value: `\`${n}\``, inline: true })] }); } },
+
+  // ----- v5 additions (info) -----
+  serverbanner: { run: (m, a, c) => { const u = m.guild.bannerURL({ size: 1024 }); if (!u) return no(m, 'This server has no banner.');
+    m.reply({ embeds: [emb(c, `[Open full size](${u})`, `${m.guild.name}'s banner`).setImage(u)] }); } },
+  boosters: { run: async (m, a, c) => { await m.guild.members.fetch().catch(() => {}); const b = [...m.guild.members.cache.filter(x => x.premiumSince).values()];
+    m.reply({ embeds: [emb(c, b.map(x => `${x} · since ${ts(x.premiumSinceTimestamp, 'D')}`).join('\n').slice(0, 4000) || 'Nobody is boosting yet.', `Boosters (${b.length})`)], allowedMentions: { parse: [] } }); } },
+  bots: { run: async (m, a, c) => { await m.guild.members.fetch().catch(() => {}); const b = [...m.guild.members.cache.filter(x => x.user.bot).values()];
+    m.reply({ embeds: [emb(c, b.map(x => `${x}`).join(' ').slice(0, 4000) || 'No bots here.', `Bots (${b.length})`)], allowedMentions: { parse: [] } }); } },
+  inrole: { run: async (m, a, c) => { const r = m.mentions.roles.first(); if (!r) return no(m, 'Usage: `inrole @role`');
+    await m.guild.members.fetch().catch(() => {}); const l = [...r.members.values()];
+    m.reply({ embeds: [emb(c, l.map(x => `${x}`).join(' ').slice(0, 4000) || 'Nobody has this role.', `Members with ${r.name} (${l.length})`)], allowedMentions: { parse: [] } }); } },
+  emojis: { run: (m, a, c) => { const e = [...m.guild.emojis.cache.values()]; let t = '';
+    for (const x of e) { if ((t + x).length > 3800) { t += '…'; break; } t += `${x} `; }
+    m.reply({ embeds: [emb(c, t || 'This server has no custom emojis.', `Emojis (${e.length})`)] }); } },
+  joinpos: { run: async (m, a, c) => { const t = m.mentions.members.first() || m.member; await m.guild.members.fetch().catch(() => {});
+    const all = [...m.guild.members.cache.values()].filter(x => x.joinedTimestamp).sort((x, y) => x.joinedTimestamp - y.joinedTimestamp), pos = all.findIndex(x => x.id === t.id) + 1;
+    m.reply({ embeds: [emb(c, `${t} joined ${ts(t.joinedTimestamp, 'D')}\nJoin position **#${pos}** of ${all.length}`, 'Join position')], allowedMentions: { parse: [] } }); } },
+  permissions: { run: (m, a, c) => { const t = m.mentions.members.first() || m.member, p = t.permissions;
+    m.reply({ embeds: [emb(c, p.has(P.Flags.Administrator) ? '**Administrator** (every permission)' : (permName(p.bitfield) || 'None').slice(0, 4000), `${t.user.username}'s permissions`)] }); } },
+  channels: { run: (m, a, c) => { const ch = [...m.guild.channels.cache.values()].sort((x, y) => x.rawPosition - y.rawPosition); let t = '';
+    for (const x of ch.filter(k => k.type === 0)) { if (t.length > 1700) { t += '…'; break; } t += `${x} `; }
+    let v = ''; for (const x of ch.filter(k => k.type === 2)) { if (v.length > 1700) { v += '…'; break; } v += `${x.name} · `; }
+    m.reply({ embeds: [emb(c, `**Text**\n${t || 'None'}\n\n**Voice**\n${v.replace(/ · $/, '') || 'None'}`, `Channels (${ch.filter(k => k.type === 0 || k.type === 2).length})`)] }); } },
+  snowflake: { run: (m, a, c) => { if (!/^\d{17,20}$/.test(a[0] || '')) return no(m, 'Usage: `snowflake <id>`');
+    const ms = Number((BigInt(a[0]) >> 22n) + 1420070400000n); m.reply({ embeds: [emb(c, `${ts(ms, 'F')}\n${ts(ms)}`, `ID ${a[0]} was created`)] }); } },
+  firstmessage: { run: async (m, a, c) => { const f = (await m.channel.messages.fetch({ after: '0', limit: 1 }).catch(() => null))?.first(); if (!f) return no(m, 'I could not find the first message.');
+    m.reply({ embeds: [emb(c, `${f.content?.slice(0, 500) || '*no text*'}\n\n[Jump to message](${f.url})`, `First message · ${f.author.username}`)] }); } },
+  editsnipe: { run: (m, a, c) => { const s = editSnipes.get(m.channel.id); if (!s) return no(m, 'Nothing to snipe.');
+    m.reply({ embeds: [emb(c, `**Before:** ${s.before || '*no text*'}\n**After:** ${s.after || '*no text*'}`, `Edit sniped · ${s.author}`)] }); } },
+
+  // ----- v5 additions (moderation) -----
+  hide: { perm: P.Flags.ManageChannels, run: async (m) => { await m.channel.permissionOverwrites.edit(m.guild.id, { ViewChannel: false }); ok(m, 'Channel hidden from everyone.'); } },
+  unhide: { perm: P.Flags.ManageChannels, run: async (m) => { await m.channel.permissionOverwrites.edit(m.guild.id, { ViewChannel: null }); ok(m, 'Channel visible again.'); } },
+  rename: { perm: P.Flags.ManageChannels, run: async (m, a) => { if (!a.length) return no(m, 'Usage: `rename <name>`');
+    await m.channel.setName(a.join('-').slice(0, 100)).then(() => ok(m, 'Channel renamed.')).catch(() => no(m, 'I cannot rename this channel.')); } },
+  dehoist: { perm: P.Flags.ManageNicknames, run: async (m) => { await m.guild.members.fetch().catch(() => {}); let n = 0;
+    for (const t of m.guild.members.cache.values()) { const name = t.displayName; if (!t.manageable || !/^[^\p{L}\p{N}]/u.test(name)) continue;
+      const fixed = name.replace(/^[^\p{L}\p{N}]+/u, '').trim() || 'dehoisted'; if (await t.setNickname(fixed.slice(0, 32), 'dehoist').then(() => true).catch(() => false)) n++; if (n >= 100) break; }
+    ok(m, n ? `Fixed **${n}** nickname${n > 1 ? 's' : ''}.` : 'Nobody needed fixing.'); } },
+  pin: { perm: P.Flags.ManageMessages, run: async (m) => { if (!m.reference?.messageId) return no(m, 'Reply to a message with `pin`.');
+    const t = await m.channel.messages.fetch(m.reference.messageId).catch(() => null); await t?.pin().then(() => ok(m, 'Pinned.')).catch(() => no(m, 'I cannot pin that (50 pins max).')); } },
+  unpin: { perm: P.Flags.ManageMessages, run: async (m) => { if (!m.reference?.messageId) return no(m, 'Reply to a pinned message with `unpin`.');
+    const t = await m.channel.messages.fetch(m.reference.messageId).catch(() => null); await t?.unpin().then(() => ok(m, 'Unpinned.')).catch(() => no(m, 'I cannot unpin that.')); } },
+  botclear: { perm: P.Flags.ManageMessages, run: async (m, a, c) => { const ms = await m.channel.messages.fetch({ limit: 100 }).catch(() => null); if (!ms) return;
+    const d = await m.channel.bulkDelete(ms.filter(x => x.author.bot && Date.now() - x.createdTimestamp < 13 * 864e5), true).catch(() => null); if (!d) return;
+    const r = await m.channel.send({ embeds: [emb(c, `Deleted **${d.size}** bot messages.`)] }).catch(() => null); if (r) setTimeout(() => r.delete().catch(() => {}), 4000); } },
+  purgeuser: { perm: P.Flags.ManageMessages, run: async (m, a, c) => { const u = m.mentions.users.first(); if (!u) return no(m, 'Usage: `purgeuser @user [amount]`');
+    const n = Math.min(parseInt(a[1]) || 20, 100), ms = await m.channel.messages.fetch({ limit: 100 }).catch(() => null); if (!ms) return;
+    const d = await m.channel.bulkDelete([...ms.filter(x => x.author.id === u.id && Date.now() - x.createdTimestamp < 13 * 864e5).values()].slice(0, n), true).catch(() => null); if (!d) return;
+    const r = await m.channel.send({ embeds: [emb(c, `Deleted **${d.size}** messages from ${u}.`)] }).catch(() => null); if (r) setTimeout(() => r.delete().catch(() => {}), 4000); } },
+
+  // ----- v5 additions (fun) -----
+  roast: { run: (m, a, c) => { const t = m.mentions.users.first(); if (!t) return no(m, 'Usage: `roast @user`'); m.reply({ embeds: [emb(c, `${t}, ${pick(ROASTS)}`, 'Roasted')] }); } },
+  compliment: { run: (m, a, c) => { const t = m.mentions.users.first(); if (!t) return no(m, 'Usage: `compliment @user`'); m.reply({ embeds: [emb(c, `${t}, ${pick(COMPLIMENTS)}`, 'Compliment')] }); } },
+  kiss: interact('kiss', 'kisses'), cuddle: interact('cuddle', 'cuddles'), bite: interact('bite', 'bites'), highfive: interact('highfive', 'high-fives'),
+  truth: { run: (m, a, c) => m.reply({ embeds: [emb(c, pick(TRUTHS), 'Truth')] }) },
+  dare: { run: (m, a, c) => m.reply({ embeds: [emb(c, pick(DARES), 'Dare')] }) },
+  question: { run: (m, a, c) => m.reply({ embeds: [emb(c, pick(QUESTIONS), 'Conversation starter')] }) },
+  emojify: { run: (m, a) => { const t = a.join(' ').toLowerCase().slice(0, 100); if (!t) return no(m, 'Usage: `emojify <text>`');
+    const N = ['zero', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+    m.reply({ content: [...t].map(x => /[a-z]/.test(x) ? `:regional_indicator_${x}:` : /\d/.test(x) ? `:${N[x]}:` : x === ' ' ? '   ' : x === '!' ? ':exclamation:' : x === '?' ? ':question:' : '').join(' ').slice(0, 2000), allowedMentions: { parse: [] } }); } },
+  clap: { run: (m, a) => a.length ? m.reply({ content: `👏 ${a.join(' 👏 ').slice(0, 1900)} 👏`, allowedMentions: { parse: [] } }) : no(m, 'Usage: `clap <text>`') },
+  simp: { run: (m, a, c) => { const u = m.mentions.users.first() || m.author, n = Number(BigInt(u.id) % 101n);
+    m.reply({ embeds: [emb(c, `${meter(n / 100, 12)} **${n}%**\n${n > 80 ? 'Certified simp' : n > 50 ? 'Quite the simp' : n > 20 ? 'A little bit' : 'Ice cold'}`, `${u.username}'s simp level`)] }); } },
+
+  // ----- v5 additions (economy) -----
+  deposit: { run: (m, a, c) => { if (!c.ecoEnabled) return ecoOff(m); const g = m.guild.id, u = m.author.id, n = /^all$/i.test(a[0] || '') ? bal(g, u) : parseInt(a[0]);
+    if (!(n > 0) || n > bal(g, u)) return no(m, 'Usage: `deposit <amount|all>` (up to your wallet)');
+    addBal(g, u, -n); addBank(g, u, n); ok(m, `Deposited ${c.ecoSymbol} **${n}**. Bank: **${bank(g, u)}** · Wallet: **${bal(g, u)}**`); } },
+  withdraw: { run: (m, a, c) => { if (!c.ecoEnabled) return ecoOff(m); const g = m.guild.id, u = m.author.id, n = /^all$/i.test(a[0] || '') ? bank(g, u) : parseInt(a[0]);
+    if (!(n > 0) || n > bank(g, u)) return no(m, 'Usage: `withdraw <amount|all>` (up to your bank)');
+    addBank(g, u, -n); addBal(g, u, n); ok(m, `Withdrew ${c.ecoSymbol} **${n}**. Bank: **${bank(g, u)}** · Wallet: **${bal(g, u)}**`); } },
+  crime: { run: (m, a, c) => { if (!c.ecoEnabled) return ecoOff(m); const k = 'crime' + m.guild.id + m.author.id, left = (cool.get(k) || 0) + 7200000 - Date.now();
+    if (left > 0) return no(m, `The cops are watching. Try again in ${Math.ceil(left / 60000)} min.`); cool.set(k, Date.now());
+    if (Math.random() < 0.5) { const n = 150 + Math.floor(Math.random() * 251); return ok(m, `${pick(['You hacked an ATM', 'You sold fake concert tickets', 'You pulled off a heist'])} and made ${c.ecoSymbol} **${n}**. Balance: **${addBal(m.guild.id, m.author.id, n)}**`); }
+    const f = Math.min(bal(m.guild.id, m.author.id), 50 + Math.floor(Math.random() * 101)); addBal(m.guild.id, m.author.id, -f); no(m, `You got caught and paid ${c.ecoSymbol} **${f}** in fines.`); } },
+  fish: { run: (m, a, c) => { if (!c.ecoEnabled) return ecoOff(m); const k = 'fish' + m.guild.id + m.author.id, left = (cool.get(k) || 0) + 600000 - Date.now();
+    if (left > 0) return no(m, `Your line is still wet. Try again in ${Math.ceil(left / 60000)} min.`); cool.set(k, Date.now());
+    const [name, v] = pick([['an old boot', 0], ['a tiny minnow', 10], ['a carp', 25], ['a salmon', 45], ['a golden koi', 90], ['a legendary tuna', 160]]);
+    if (!v) return no(m, `You caught **${name}**. Worth nothing.`); ok(m, `You caught **${name}** and sold it for ${c.ecoSymbol} **${v}**. Balance: **${addBal(m.guild.id, m.author.id, v)}**`); } },
+
+  // ----- v5 additions (utility) -----
+  password: { run: async (m, a, c) => { const n = Math.min(Math.max(parseInt(a[0]) || 16, 8), 64), S = 'abcdefghijkmnpqrstuvwxyzABCDEFGHJKLMNPQRSTUVWXYZ23456789!@#$%^&*-_';
+    const pw = Array.from(crypto.randomBytes(n), b => S[b % S.length]).join('');
+    await m.author.send({ embeds: [emb(c, `\`${pw}\`\nGenerated for you in **${m.guild.name}**. Nobody else can see this.`, 'Your password')] }).then(() => ok(m, 'Sent to your DMs.')).catch(() => no(m, 'I cannot DM you. Open your DMs and try again.')); } },
+  base64: { run: (m, a, c) => { const mode = (a[0] || '').toLowerCase(), t = a.slice(1).join(' ').slice(0, 1000); if (!['encode', 'decode'].includes(mode) || !t) return no(m, 'Usage: `base64 encode|decode <text>`');
+    const out = mode === 'encode' ? Buffer.from(t).toString('base64') : Buffer.from(t, 'base64').toString('utf8');
+    m.reply({ embeds: [emb(c, `\`\`\`${out.slice(0, 1800)}\`\`\``, `Base64 ${mode}`)], allowedMentions: { parse: [] } }); } },
+  enlarge: { run: (m, a, c) => { const x = /<(a?):(\w+):(\d+)>/.exec(a[0] || ''); if (!x) return no(m, 'Usage: `enlarge <custom emoji>`');
+    const url = `https://cdn.discordapp.com/emojis/${x[3]}.${x[1] ? 'gif' : 'png'}?size=256`; m.reply({ embeds: [emb(c, `[Open full size](${url})`, `:${x[2]}:`).setImage(url)] }); } },
 };
 
 client.on('messageCreate', async m => {
@@ -547,6 +694,7 @@ client.on('messageCreate', async m => {
 });
 
 client.on('messageDelete', m => { if (m.guild && !m.author?.bot) snipes.set(m.channel.id, { content: m.content, author: m.author?.tag }); });
+client.on('messageUpdate', (o, n) => { if (!n.guild || o.author?.bot || o.partial || o.content === n.content) return; editSnipes.set(n.channel.id, { before: o.content, after: n.content, author: o.author?.tag }); });
 client.on('guildMemberAdd', async mem => {
   const c = cfg(mem.guild.id);
   if (c.autorole) mem.roles.add(c.autorole).catch(() => {});
