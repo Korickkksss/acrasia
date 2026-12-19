@@ -43,6 +43,10 @@ const SYSTEMS = [
   { id: 'settings', g: G[0], i: 'settings', n: 'Settings', d: 'Prefix, accent color and embed footer.', f: [
     { k: 'prefix', t: 'text', l: 'Prefix', max: 3, req: 1 }, { k: 'color', t: 'color', l: 'Accent / embed color', h: 'Also themes this dashboard.' }, { k: 'footer', t: 'text', l: 'Embed footer', max: 100 }] },
   { id: 'logging', g: G[0], i: 'log', n: 'Logging', d: 'Logs automod actions, warnings, bans and raids.', a: c => !!c.logChannel, f: [{ k: 'logChannel', t: 'chan', l: 'Log channel' }] },
+  { id: 'access', g: G[0], i: 'lock', n: 'Dashboard Access', d: 'Choose who is allowed to open and change this dashboard.', owner: 1, a: c => c.dashMode !== 'manage', f: [
+    { k: 'dashMode', t: 'sel', l: 'Who can use the dashboard', o: [['manage', 'Anyone with Manage Server (default)'], ['admin', 'Administrators only'], ['trusted', 'Only the trusted people below']], h: 'The server owner always has access. Only the owner can change this page.' },
+    { k: 'dashTrusted', t: 'ids', l: 'Trusted members (user IDs)', h: 'One ID per line. Used when "Only the trusted people" is selected.' },
+    { k: 'dashRole', t: 'role', l: 'Trusted role', h: 'Everyone with this role is trusted too (trusted mode only).' }] },
   { id: 'info', g: G[0], i: 'info', n: 'Info & Stats', d: 'Look up users, servers, channels and bot stats.', cmds: ['help', 'ping', 'botinfo', 'uptime', 'avatar', 'banner', 'userinfo', 'serverinfo', 'channelinfo', 'roleinfo', 'membercount', 'snipe', 'servericon', 'roles', 'invite', 'serverbanner', 'boosters', 'bots', 'inrole @role', 'emojis', 'joinpos', 'permissions', 'channels', 'snowflake <id>', 'firstmessage', 'editsnipe'], f: [] },
   { id: 'welcome', g: G[1], i: 'login', n: 'Welcome & Goodbye', d: 'Greet arrivals, DM them and mark departures.', a: c => !!c.welcomeChannel, f: [
     { k: 'welcomeChannel', t: 'chan', l: 'Channel' }, { k: 'welcomeMsg', t: 'area', l: 'Welcome message', h: 'Variables: {user} {username} {server} {count}' },
@@ -326,6 +330,8 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
       case 'voice': return field(f.l, sel(f.k, L.voice, v), f.h);
       case 'cat': return field(f.l, sel(f.k, L.cat, v), f.h);
       case 'role': return field(f.l, sel(f.k, L.roles, v), f.h);
+      case 'sel': return field(f.l, `<select name=${f.k}>${f.o.map(([k, n]) => `<option value="${k}" ${k === v ? 'selected' : ''}>${esc(n)}</option>`).join('')}</select>`, f.h);
+      case 'ids': return field(f.l, `<textarea name=${f.k} rows=3>${esc(v.join('\n'))}</textarea>`, (f.h || '') + (v.length ? ' Currently: ' + v.map(i => L.g.members.cache.get(i)?.user.username || i).join(', ') : ''));
       case 'lines': return field(f.l, `<textarea name=${f.k} rows=5>${esc(lines(v))}</textarea>`, f.h);
       case 'list': return field(f.l, `<textarea name=${f.k} rows=3>${esc(v.join(', '))}</textarea>`, f.h);
     }
@@ -339,6 +345,8 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
       case 'color': return /^#[0-9a-f]{6}$/i.test(x) ? x : DEFAULTS[f.k];
       case 'chan': case 'voice': case 'cat': return g.channels.cache.has(x) ? x : '';
       case 'role': return g.roles.cache.has(x) ? x : '';
+      case 'sel': return f.o.some(([k]) => k === x) ? x : DEFAULTS[f.k];
+      case 'ids': return [...new Set(String(x || '').split(/[\s,]+/).filter(v => /^\d{17,20}$/.test(v)))].slice(0, 50);
       case 'lines': return parse(x, f.strip);
       case 'list': return String(x || '').split(',').map(w => w.trim().toLowerCase()).filter(Boolean).slice(0, 100);
     }
@@ -358,24 +366,29 @@ module.exports = ({ client, cfg, setCfg, DEFAULTS, activity, cmdUse = new Map(),
     const user = await (await fetch('https://discord.com/api/users/@me', { headers: h })).json();
     const guilds = await (await fetch('https://discord.com/api/users/@me/guilds', { headers: h })).json();
     req.session.user = { id: user.id, name: user.username };
-    req.session.guilds = guilds.filter(g => g.owner || (BigInt(g.permissions) & 0x20n)).map(g => g.id);
+    req.session.guilds = guilds.map(g => g.id); // real access is checked live per server by A.access
     req.session.csrf = crypto.randomBytes(16).toString('hex');
     res.redirect('/');
   });
   app.get('/logout', (req, res) => req.session.destroy(() => res.redirect('/')));
 
-  app.get('/', (req, res) => {
+  app.get('/', async (req, res) => {
     if (!req.session.user) return res.send(page(`<div class=login><div class=logo>${ic('bot', 56)}</div><h1>Bot <span>Dashboard</span></h1><p>Manage every system from your phone.</p>
 <a class=btn href=/login>Login with Discord</a><div class=feat><span>${ic('zap', 14)}Live settings</span><span>${ic('shield', 14)}Moderation</span><span>${ic('users', 14)}Community</span><span>${ic('coins', 14)}Economy</span></div></div>`, '#5865F2', 'Bot Dashboard'));
-    const list = [...client.guilds.cache.filter(g => req.session.guilds.includes(g.id)).values()];
+    const mine = [...client.guilds.cache.filter(g => (req.session.guilds || []).includes(g.id)).values()];
+    const ok = await Promise.all(mine.map(g => A.access(g, req.session.user.id).catch(() => null)));
+    const list = mine.filter((g, i) => ok[i]);
     res.send(page(`<div class="hero rise"><span class=em>${ic('home', 38)}</span><div><p class=eyebrow>Welcome back</p><h2>Your servers</h2><small>${esc(req.session.user.name)} · <a href=/logout>Logout</a></small></div></div>` +
       (list.map((g, i) => `<a class="sys srv rise" style="--i:${i + 1}" href="/g/${g.id}">${gIcon(g, 46)}<b>${esc(g.name)}<small>${g.memberCount.toLocaleString()} members</small></b><span>›</span></a>`).join('') ||
-        '<p class=empty>No servers found where you manage the server and the bot is added.</p>'), '#5865F2', 'Your servers'));
+        '<p class=empty>No servers found where you have dashboard access and the bot is added.</p>'), '#5865F2', 'Your servers'));
   });
 
-  const guard = (req, res, next) => {
+  const guard = async (req, res, next) => {
     const g = client.guilds.cache.get(req.params.id);
-    if (!g || !req.session.guilds.includes(g.id)) return res.status(403).send('No access');
+    if (!g || !(req.session.guilds || []).includes(g.id)) return res.status(403).send('No access');
+    try {
+      if (!(await A.access(g, req.session.user.id))) return res.status(403).send(page(`<div class=login><div class=logo>${ic('lock', 56)}</div><h1>No <span>access</span></h1><p>You are not allowed to use the dashboard for ${esc(g.name)}.<br>Ask the server owner to add you.</p><a class=btn href=/>Back to servers</a></div>`, '#5865F2', 'No access'));
+    } catch (e) { console.error(e); return res.status(500).send('Something went wrong'); }
     req.g = g; next();
   };
   const shell = (g, c, body, cur = '', title = g.name) => page(`<header class=top><button type=button id=mb aria-label=Menu>${ic('menu', 20)}</button><a class=tt href="/g/${g.id}">${gIcon(g, 30, 'ph sm')}<span>${esc(g.name)}</span></a><a class=ghost href=/>Servers</a></header>
@@ -482,10 +495,11 @@ ${acts.map(card).join('')}`, 'do:' + p.id, p.n));
   });
 
   // ---- system pages ----
-  const sysOf = (req, res, next) => { req.s = SYSTEMS.find(s => s.id === req.params.sys); req.s ? next() : res.status(404).send('Unknown system'); };
+  const sysOf = (req, res, next) => { req.s = SYSTEMS.find(s => s.id === req.params.sys); if (!req.s) return res.status(404).send('Unknown system');
+    if (req.s.owner && req.g.ownerId !== req.session.user.id) return res.status(403).send('Only the server owner can change who has dashboard access.'); next(); };
   app.get('/g/:id/:sys', need, guard, sysOf, (req, res) => {
     const g = req.g, c = cfg(g.id), s = req.s, ch = [...g.channels.cache.values()];
-    const L = { text: ch.filter(x => x.type === 0), voice: ch.filter(x => x.type === 2), cat: ch.filter(x => x.type === 4), roles: [...g.roles.cache.filter(r => r.id !== g.id && !r.managed).values()] };
+    const L = { g, text: ch.filter(x => x.type === 0), voice: ch.filter(x => x.type === 2), cat: ch.filter(x => x.type === 4), roles: [...g.roles.cache.filter(r => r.id !== g.id && !r.managed).values()] };
     res.send(shell(g, c, `<a class=ghost href="/g/${g.id}" style="display:inline-block;margin-top:6px">← Overview</a><div class="hero rise" style="margin-top:14px"><span class=em>${ic(s.i, 38)}</span><div><p class=eyebrow>${s.g}</p><h2>${s.n}</h2><small>${esc(s.d)}</small></div></div>
 ${req.query.saved ? '<div class=toast>✓ Saved. Changes are live.</div>' : ''}
 <form method=post data-f><input type=hidden name=csrf value="${req.session.csrf}">
