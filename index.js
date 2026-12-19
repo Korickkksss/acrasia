@@ -822,6 +822,7 @@ client.on('interactionCreate', async i => {
 });
 
 // ---------- dashboard + start ----------
-require('./dashboard')({ client, cfg, setCfg, DEFAULTS, activity, cmdUse,
+const actions = require('./actions')({ client, cfg, setCfg, emb, log, btn, schedGw, endGw, bal, addBal, db, saveXp, ts, pick, WYR, permName });
+require('./dashboard')({ client, cfg, setCfg, DEFAULTS, activity, cmdUse, actions,
   help: { CATS, HELP, perms: Object.fromEntries(Object.entries(commands).filter(([, v]) => v.perm).map(([k, v]) => [k, permName(v.perm)])) } });
 load().then(() => client.login(process.env.TOKEN)).catch(e => { console.error('Startup failed:', e.message); process.exit(1); });
